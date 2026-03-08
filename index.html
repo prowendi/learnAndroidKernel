@@ -906,6 +906,224 @@
     color: var(--color-accent-2);
   }
 
+  .note-shell {
+    @apply mt-5 flex flex-col gap-4;
+  }
+
+  .note-toolbar {
+    @apply flex flex-col gap-4 rounded-[28px] border p-5 lg:flex-row lg:items-start lg:justify-between;
+    border-color: rgba(15, 29, 39, 0.08);
+    background: rgba(255, 255, 255, 0.56);
+  }
+
+  .note-toolbar h5 {
+    @apply m-0 text-base;
+    font-family: var(--font-display);
+    color: var(--color-ink);
+    letter-spacing: -0.02em;
+  }
+
+  .note-toolbar p {
+    @apply mt-2 text-sm leading-7;
+    color: var(--color-copy);
+  }
+
+  .note-toolbar-actions {
+    @apply flex flex-col gap-3 sm:flex-row;
+  }
+
+  .note-hint-row {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .note-hint-chip {
+    @apply inline-flex min-h-9 items-center rounded-full px-3 text-xs;
+    border: 1px solid rgba(15, 29, 39, 0.08);
+    background: rgba(255, 252, 247, 0.86);
+    color: var(--color-copy-soft);
+    font-family: var(--font-mono);
+  }
+
+  .note-status {
+    @apply mb-0 rounded-2xl border px-4 py-3 text-sm leading-7;
+  }
+
+  .note-status.is-idle {
+    border-color: rgba(15, 29, 39, 0.08);
+    background: rgba(255, 255, 255, 0.48);
+    color: var(--color-copy);
+  }
+
+  .note-status.is-syncing {
+    border-color: rgba(14, 128, 117, 0.16);
+    background: rgba(14, 128, 117, 0.08);
+    color: var(--color-accent-2);
+  }
+
+  .note-status.is-dirty {
+    border-color: rgba(210, 161, 61, 0.2);
+    background: rgba(210, 161, 61, 0.12);
+    color: var(--color-signal);
+  }
+
+  .note-status.is-saved {
+    border-color: rgba(14, 128, 117, 0.16);
+    background: rgba(247, 255, 252, 0.84);
+    color: var(--color-accent-2);
+  }
+
+  .note-status.is-error {
+    border-color: rgba(190, 91, 31, 0.2);
+    background: rgba(190, 91, 31, 0.12);
+    color: rgb(136, 46, 7);
+  }
+
+  .note-workbench {
+    @apply grid gap-4 xl:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)];
+  }
+
+  .note-editor-stack,
+  .note-preview-card {
+    @apply rounded-[28px] border p-4 sm:p-5;
+    border-color: rgba(15, 29, 39, 0.08);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(252, 246, 238, 0.84) 100%);
+  }
+
+  .note-label {
+    @apply block text-xs font-semibold uppercase;
+    letter-spacing: 0.16em;
+    color: var(--color-copy-soft);
+    font-family: var(--font-mono);
+  }
+
+  .note-editor {
+    @apply mt-3 min-h-[360px] w-full rounded-[24px] border px-4 py-4 text-base leading-8 outline-none transition duration-200 ease-out;
+    border-color: rgba(15, 29, 39, 0.08);
+    background: rgba(255, 255, 255, 0.84);
+    color: var(--color-ink);
+    font-family: "IBM Plex Mono", var(--font-mono);
+    resize: vertical;
+  }
+
+  .note-editor:focus-visible {
+    outline: 2px solid rgba(14, 128, 117, 0.24);
+    outline-offset: 3px;
+  }
+
+  .note-editor:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+
+  .note-preview-head {
+    @apply flex flex-col gap-2 border-b pb-3 sm:flex-row sm:items-center sm:justify-between;
+    border-color: rgba(15, 29, 39, 0.08);
+  }
+
+  .note-preview-head strong {
+    @apply text-base;
+    font-family: var(--font-display);
+    color: var(--color-ink);
+  }
+
+  .note-preview-head span {
+    @apply text-xs;
+    color: var(--color-copy-soft);
+    font-family: var(--font-mono);
+  }
+
+  .markdown-body {
+    @apply mt-4 text-[15px] leading-8;
+    color: var(--color-copy);
+  }
+
+  .markdown-body h1,
+  .markdown-body h2,
+  .markdown-body h3,
+  .markdown-body h4,
+  .markdown-body h5,
+  .markdown-body h6 {
+    @apply mb-3 mt-6;
+    font-family: var(--font-display);
+    color: var(--color-ink);
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+
+  .markdown-body h1 { @apply text-3xl; }
+  .markdown-body h2 { @apply text-2xl; }
+  .markdown-body h3 { @apply text-xl; }
+  .markdown-body h4 { @apply text-lg; }
+  .markdown-body h5,
+  .markdown-body h6 { @apply text-base; }
+
+  .markdown-body p,
+  .markdown-body blockquote,
+  .markdown-body pre,
+  .markdown-body ul,
+  .markdown-body ol,
+  .markdown-body hr {
+    @apply mb-0 mt-4;
+  }
+
+  .markdown-body ul,
+  .markdown-body ol {
+    @apply flex flex-col gap-2 pl-5;
+  }
+
+  .markdown-body li::marker {
+    color: var(--color-signal);
+  }
+
+  .markdown-body blockquote {
+    @apply rounded-r-3xl rounded-l-xl border-l-4 px-4 py-3;
+    border-color: rgba(14, 128, 117, 0.28);
+    background: rgba(250, 255, 252, 0.88);
+    color: var(--color-copy);
+  }
+
+  .markdown-body pre {
+    @apply overflow-x-auto rounded-[24px] border p-4 text-sm leading-7;
+    border-color: rgba(15, 29, 39, 0.08);
+    background: rgba(250, 245, 236, 0.92);
+  }
+
+  .markdown-body code {
+    @apply rounded-md px-1.5 py-0.5 text-[0.92em];
+    background: rgba(210, 161, 61, 0.14);
+    color: rgb(120, 73, 4);
+    font-family: "IBM Plex Mono", var(--font-mono);
+  }
+
+  .markdown-body pre code {
+    @apply bg-transparent p-0;
+    color: var(--color-ink);
+  }
+
+  .markdown-body a {
+    color: var(--color-accent-2);
+    text-decoration: underline;
+    text-decoration-color: rgba(14, 128, 117, 0.24);
+    text-underline-offset: 3px;
+  }
+
+  .markdown-body hr {
+    border: 0;
+    border-top: 1px solid rgba(15, 29, 39, 0.08);
+  }
+
+  .markdown-body del {
+    color: var(--color-copy-soft);
+  }
+
+  .markdown-placeholder {
+    @apply rounded-[24px] border border-dashed p-5 text-sm leading-8;
+    border-color: rgba(15, 29, 39, 0.12);
+    background: rgba(255, 255, 255, 0.4);
+    color: var(--color-copy-soft);
+  }
+
   .detail-link-list {
     @apply mb-0 mt-5 flex flex-col gap-3 pl-0;
     list-style: none;
@@ -1141,7 +1359,7 @@
           <span class="brand-mark">Android Blue Team</span>
           <div>
             <h1>168 天学习控制台</h1>
-            <p>按天执行，按周复盘，按阶段沉淀，进度通过本地 Python 服务写入 SQLite。</p>
+            <p>按天执行，按周复盘，按阶段沉淀，进度和每日 Markdown 备注都通过本地 Python 服务写入 SQLite。</p>
           </div>
         </div>
         <div class="topbar-side">
@@ -1286,9 +1504,9 @@
     <div class="service-overlay is-hidden" data-service-overlay>
       <div class="service-overlay-card">
         <div class="eyebrow">Local Service Required</div>
-        <h2>未检测到本地 Python 进度服务</h2>
+        <h2>未检测到本地 Python 学习服务</h2>
         <p class="service-overlay-copy" data-service-overlay-message>
-          当前页面无法连接 SQLite 进度服务。请先启动本地 Python 服务，再重新进入学习站点。
+          当前页面无法连接 SQLite 学习服务。请先启动本地 Python 服务，再重新进入学习站点。
         </p>
         <div class="service-overlay-command">
           <span>启动命令</span>

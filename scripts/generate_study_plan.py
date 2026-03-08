@@ -2000,7 +2000,7 @@ def render_root_readme(data: dict) -> str:
 
     return (
         "# 安卓底层改机分析蓝队 · 168 天学习计划\n\n"
-        "基于原始 PDF《安卓底层改机分析蓝队 · 半年系统学习路线》扩展生成，输出了按天、按周、按阶段三层学习目录，以及带本地 SQLite 进度记录的 HTML 教学页。\n\n"
+        "基于原始 PDF《安卓底层改机分析蓝队 · 半年系统学习路线》扩展生成，输出了按天、按周、按阶段三层学习目录，以及带本地 SQLite 进度与备注记录的 HTML 教学页。\n\n"
         "## 使用方式\n\n"
         "- 启动本地服务：运行 `python3 server.py`\n"
         f"- 浏览总览：打开 `http://127.0.0.1:8000/{HTML_PATH.name}`\n"
@@ -2010,7 +2010,8 @@ def render_root_readme(data: dict) -> str:
         "- 重新生成：运行 `python3 scripts/generate_study_plan.py`\n\n"
         "## 本地进度服务\n\n"
         "- 服务文件：`server.py`\n"
-        "- 存储方式：SQLite，默认数据库文件 `study-progress.sqlite3`\n"
+        "- 存储方式：SQLite，默认数据库文件位于 `~/.learnAndroidKernel/study-progress.sqlite3`\n"
+        "- 服务能力：保存学习进度与每日 Markdown 备注\n"
         "- 访问方式：必须通过本地服务打开网页，不要直接使用 `file://` 打开 `index.html`\n\n"
         "## 推荐学习节奏\n\n"
         f"- 日学习时长：{data['meta']['recommended_daily_hours']}\n"

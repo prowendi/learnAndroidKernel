@@ -14,11 +14,12 @@ from urllib.parse import urlparse
 
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_DB_PATH = ROOT / "study-progress.sqlite3"
+DEFAULT_DB_PATH = Path.home() / ".learnAndroidKernel" / "study-progress.sqlite3"
 PLAN_PATH = ROOT / "study-plan.json"
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
 DAY_ROUTE_RE = re.compile(r"^/api/progress/day/(\d+)$")
+NOTE_DAY_ROUTE_RE = re.compile(r"^/api/notes/day/(\d+)$")
 
 
 def load_day_limit() -> int:
@@ -35,8 +36,11 @@ def utc_timestamp() -> str:
 
 
 def db_connect(db_path: Path) -> sqlite3.Connection:
-    connection = sqlite3.connect(db_path)
-    connection.execute("PRAGMA journal_mode=WAL")
+    connection = sqlite3.connect(db_path, timeout=30)
+    try:
+        connection.execute("PRAGMA journal_mode=WAL")
+    except sqlite3.OperationalError:
+        connection.execute("PRAGMA journal_mode=DELETE")
     connection.execute("PRAGMA foreign_keys=ON")
     return connection
 
@@ -49,6 +53,15 @@ def init_db(db_path: Path) -> None:
             CREATE TABLE IF NOT EXISTS progress (
                 day_number INTEGER PRIMARY KEY,
                 completed_at TEXT NOT NULL
+            )
+            """
+        )
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS notes (
+                day_number INTEGER PRIMARY KEY,
+                content TEXT NOT NULL,
+                updated_at TEXT NOT NULL
             )
             """
         )
@@ -98,6 +111,53 @@ def reset_progress(db_path: Path) -> dict:
     }
 
 
+def empty_note(day_number: int) -> dict:
+    return {
+        "dayNumber": day_number,
+        "content": "",
+        "updatedAt": None,
+    }
+
+
+def read_day_note(db_path: Path, day_number: int) -> dict:
+    with db_connect(db_path) as connection:
+        row = connection.execute(
+            "SELECT content, updated_at FROM notes WHERE day_number = ?",
+            (day_number,),
+        ).fetchone()
+
+    if row is None:
+        return empty_note(day_number)
+
+    return {
+        "dayNumber": day_number,
+        "content": row[0],
+        "updatedAt": row[1],
+    }
+
+
+def update_day_note(db_path: Path, day_number: int, content: str) -> dict:
+    normalized = content.replace("\r\n", "\n").replace("\r", "\n")
+
+    with db_connect(db_path) as connection:
+        if normalized.strip():
+            connection.execute(
+                """
+                INSERT INTO notes (day_number, content, updated_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT(day_number) DO UPDATE SET
+                    content = excluded.content,
+                    updated_at = excluded.updated_at
+                """,
+                (day_number, normalized, utc_timestamp()),
+            )
+        else:
+            connection.execute("DELETE FROM notes WHERE day_number = ?", (day_number,))
+        connection.commit()
+
+    return read_day_note(db_path, day_number)
+
+
 class StudyHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, directory: str, db_path: str, day_limit: int, **kwargs):
         self.db_path = Path(db_path)
@@ -122,10 +182,39 @@ class StudyHandler(SimpleHTTPRequestHandler):
             self.send_json(HTTPStatus.OK, read_progress(self.db_path))
             return
 
+        note_match = NOTE_DAY_ROUTE_RE.match(path)
+        if note_match:
+            day_number = int(note_match.group(1))
+            if not 1 <= day_number <= self.day_limit:
+                self.send_error_json(HTTPStatus.BAD_REQUEST, f"day_number 超出范围，允许 1-{self.day_limit}")
+                return
+            self.send_json(HTTPStatus.OK, read_day_note(self.db_path, day_number))
+            return
+
         super().do_GET()
 
     def do_PUT(self) -> None:
         path = urlparse(self.path).path
+        note_match = NOTE_DAY_ROUTE_RE.match(path)
+        if note_match:
+            day_number = int(note_match.group(1))
+            if not 1 <= day_number <= self.day_limit:
+                self.send_error_json(HTTPStatus.BAD_REQUEST, f"day_number 超出范围，允许 1-{self.day_limit}")
+                return
+
+            try:
+                payload = self.read_json_body()
+            except ValueError:
+                return
+
+            content = payload.get("content")
+            if not isinstance(content, str):
+                self.send_error_json(HTTPStatus.BAD_REQUEST, "请求体必须包含字符串 content")
+                return
+
+            self.send_json(HTTPStatus.OK, update_day_note(self.db_path, day_number, content))
+            return
+
         match = DAY_ROUTE_RE.match(path)
         if not match:
             self.send_error_json(HTTPStatus.NOT_FOUND, "接口不存在")
@@ -194,7 +283,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Android 蓝队学习站点本地服务")
     parser.add_argument("--host", default=DEFAULT_HOST, help=f"监听地址，默认 {DEFAULT_HOST}")
     parser.add_argument("--port", default=DEFAULT_PORT, type=int, help=f"监听端口，默认 {DEFAULT_PORT}")
-    parser.add_argument("--db", default=str(DEFAULT_DB_PATH), help=f"SQLite 文件路径，默认 {DEFAULT_DB_PATH.name}")
+    parser.add_argument("--db", default=str(DEFAULT_DB_PATH), help=f"SQLite 文件路径，默认 {DEFAULT_DB_PATH}")
     return parser.parse_args()
 
 

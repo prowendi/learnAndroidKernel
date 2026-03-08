@@ -1,5 +1,6 @@
 const plan = window.STUDY_PLAN;
 const PROGRESS_ENDPOINT = "/api/progress";
+const NOTES_ENDPOINT = "/api/notes";
 const GENERIC_MODES = new Set(["概念学习", "源码分析", "实验实现", "图谱整理", "表达与输出", "复盘输出"]);
 
 const phaseMap = new Map(plan.phases.map((phase) => [phase.number, phase]));
@@ -24,6 +25,7 @@ const state = {
   progressLoaded: false,
   progressError: "",
   syncPending: false,
+  notes: {},
 };
 
 const els = {
@@ -101,16 +103,55 @@ function setProgress(progress) {
   state.progress = normalizeProgress(progress);
 }
 
+function createEmptyNoteState() {
+  return {
+    dayNumber: null,
+    content: "",
+    draft: "",
+    updatedAt: null,
+    loaded: false,
+    loading: false,
+    saving: false,
+    error: "",
+  };
+}
+
+function noteState(dayNumber) {
+  const key = String(dayNumber);
+  if (!state.notes[key]) {
+    state.notes[key] = createEmptyNoteState();
+    state.notes[key].dayNumber = Number(dayNumber);
+  }
+  return state.notes[key];
+}
+
+function noteHasUnsavedChanges(note) {
+  return (note?.draft ?? "") !== (note?.content ?? "");
+}
+
+function applyNotePayload(dayNumber, payload) {
+  const note = noteState(dayNumber);
+  note.dayNumber = Number(dayNumber);
+  note.content = typeof payload?.content === "string" ? payload.content : "";
+  note.draft = note.content;
+  note.updatedAt = typeof payload?.updatedAt === "string" ? payload.updatedAt : null;
+  note.loaded = true;
+  note.loading = false;
+  note.saving = false;
+  note.error = "";
+  return note;
+}
+
 function serviceOverlayMessage() {
   if (!state.progressError) {
     return "";
   }
 
   if (window.location.protocol === "file:") {
-    return "你当前是通过 file:// 直接打开页面。这样无法连接 SQLite 进度服务。请先运行 python3 server.py，再访问 http://127.0.0.1:8000/index.html";
+    return "你当前是通过 file:// 直接打开页面。这样无法连接本地 SQLite 服务。请先运行 python3 server.py，再访问 http://127.0.0.1:8000/index.html";
   }
 
-  return `当前无法连接本地 Python 进度服务：${state.progressError}。请先运行 python3 server.py，然后刷新或点击“重试连接”。`;
+  return `当前无法连接本地 Python 服务：${state.progressError}。请先运行 python3 server.py，然后刷新或点击“重试连接”。`;
 }
 
 function renderServiceOverlay() {
@@ -151,7 +192,7 @@ async function requestJson(url, options = {}) {
       ...options,
     });
   } catch (error) {
-    throw new Error("无法连接本地进度服务，请先运行 python3 server.py");
+    throw new Error("无法连接本地 Python 服务，请先运行 python3 server.py");
   }
 
   let payload = null;
@@ -172,6 +213,53 @@ async function loadProgressFromServer() {
   setProgress(progress);
   state.progressLoaded = true;
   state.progressError = "";
+}
+
+async function loadDayNote(dayNumber, options = {}) {
+  const note = noteState(dayNumber);
+  const force = Boolean(options.force);
+
+  if (note.loading || (note.loaded && !force)) {
+    return;
+  }
+
+  note.loading = true;
+  note.error = "";
+
+  try {
+    const payload = await requestJson(`${NOTES_ENDPOINT}/day/${dayNumber}`);
+    applyNotePayload(dayNumber, payload);
+    state.progressError = "";
+  } catch (error) {
+    note.loading = false;
+    note.error = errorMessage(error);
+    state.progressError = note.error;
+  }
+
+  render();
+}
+
+async function saveDayNote(dayNumber) {
+  const note = noteState(dayNumber);
+  note.saving = true;
+  note.error = "";
+  render();
+
+  try {
+    const payload = await requestJson(`${NOTES_ENDPOINT}/day/${dayNumber}`, {
+      method: "PUT",
+      body: JSON.stringify({ content: note.draft }),
+    });
+    applyNotePayload(dayNumber, payload);
+    state.progressError = "";
+  } catch (error) {
+    note.saving = false;
+    note.error = errorMessage(error);
+    state.progressError = note.error;
+    window.alert(`备注保存失败：${note.error}`);
+  }
+
+  render();
 }
 
 async function setDayCompleted(dayNumber, completed) {
@@ -335,8 +423,288 @@ function renderReferenceList(items) {
           `
         )
         .join("")}
+      </div>
+  `;
+}
+
+function noteStatusText(note) {
+  if (note.loading) {
+    return "正在从本地 SQLite 读取备注...";
+  }
+  if (note.saving) {
+    return "正在把备注写入本地 SQLite...";
+  }
+  if (note.error) {
+    return `备注服务异常：${note.error}`;
+  }
+  if (noteHasUnsavedChanges(note)) {
+    return "有未保存修改，点击“保存备注”后才会写入本地 SQLite。";
+  }
+  if (note.updatedAt) {
+    return `已保存到本地 SQLite · ${formatDateTime(note.updatedAt)}`;
+  }
+  if (note.loaded) {
+    return "还没有备注。这里支持 Markdown，适合记录源码路径、实验结论和问题清单。";
+  }
+  return "准备读取当日备注...";
+}
+
+function noteStatusClass(note) {
+  if (note.error) {
+    return "is-error";
+  }
+  if (note.saving || note.loading) {
+    return "is-syncing";
+  }
+  if (noteHasUnsavedChanges(note)) {
+    return "is-dirty";
+  }
+  if (note.updatedAt) {
+    return "is-saved";
+  }
+  return "is-idle";
+}
+
+function renderInlineMarkdown(value) {
+  let html = escapeHtml(value);
+  const codeTokens = [];
+
+  html = html.replace(/`([^`\n]+)`/g, (_, code) => {
+    const token = `@@CODE_${codeTokens.length}@@`;
+    codeTokens.push(`<code>${code}</code>`);
+    return token;
+  });
+
+  html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, text, url) => {
+    return `<a href="${url}" target="_blank" rel="noreferrer">${text}</a>`;
+  });
+  html = html.replace(/(\*\*|__)(.*?)\1/g, "<strong>$2</strong>");
+  html = html.replace(/(\*|_)(.*?)\1/g, "<em>$2</em>");
+  html = html.replace(/~~(.*?)~~/g, "<del>$1</del>");
+
+  codeTokens.forEach((token, index) => {
+    html = html.replace(`@@CODE_${index}@@`, token);
+  });
+
+  return html;
+}
+
+function renderMarkdown(markdown) {
+  const normalized = String(markdown ?? "").replace(/\r\n/g, "\n").replace(/\r/g, "\n").trimEnd();
+  if (!normalized.trim()) {
+    return `<p class="markdown-placeholder">还没有备注。建议记录今天的源码入口、实验命令、关键结论、误区和明天的衔接问题。</p>`;
+  }
+
+  const lines = normalized.split("\n");
+  const blocks = [];
+  let paragraph = [];
+  let quote = [];
+  let listItems = [];
+  let listType = "";
+  let codeBlock = [];
+  let codeLang = "";
+  let inCode = false;
+
+  function flushParagraph() {
+    if (!paragraph.length) {
+      return;
+    }
+    blocks.push(`<p>${renderInlineMarkdown(paragraph.join(" "))}</p>`);
+    paragraph = [];
+  }
+
+  function flushQuote() {
+    if (!quote.length) {
+      return;
+    }
+    blocks.push(`<blockquote><p>${quote.map((item) => renderInlineMarkdown(item)).join("<br />")}</p></blockquote>`);
+    quote = [];
+  }
+
+  function flushList() {
+    if (!listItems.length) {
+      return;
+    }
+    const tag = listType === "ol" ? "ol" : "ul";
+    blocks.push(`<${tag}>${listItems.map((item) => `<li>${renderInlineMarkdown(item)}</li>`).join("")}</${tag}>`);
+    listItems = [];
+    listType = "";
+  }
+
+  function flushCode() {
+    if (!codeBlock.length) {
+      return;
+    }
+    const langClass = codeLang ? ` class="language-${escapeHtml(codeLang)}"` : "";
+    blocks.push(`<pre><code${langClass}>${escapeHtml(codeBlock.join("\n"))}</code></pre>`);
+    codeBlock = [];
+    codeLang = "";
+  }
+
+  for (const line of lines) {
+    if (inCode) {
+      if (line.trim().startsWith("```")) {
+        flushCode();
+        inCode = false;
+      } else {
+        codeBlock.push(line);
+      }
+      continue;
+    }
+
+    if (line.trim().startsWith("```")) {
+      flushParagraph();
+      flushQuote();
+      flushList();
+      inCode = true;
+      codeLang = line.trim().slice(3).trim();
+      continue;
+    }
+
+    if (!line.trim()) {
+      flushParagraph();
+      flushQuote();
+      flushList();
+      continue;
+    }
+
+    const headingMatch = line.match(/^(#{1,6})\s+(.*)$/);
+    if (headingMatch) {
+      flushParagraph();
+      flushQuote();
+      flushList();
+      const level = headingMatch[1].length;
+      blocks.push(`<h${level}>${renderInlineMarkdown(headingMatch[2].trim())}</h${level}>`);
+      continue;
+    }
+
+    if (/^>\s?/.test(line)) {
+      flushParagraph();
+      flushList();
+      quote.push(line.replace(/^>\s?/, ""));
+      continue;
+    }
+    flushQuote();
+
+    const orderedMatch = line.match(/^\d+\.\s+(.*)$/);
+    if (orderedMatch) {
+      flushParagraph();
+      if (listType && listType !== "ol") {
+        flushList();
+      }
+      listType = "ol";
+      listItems.push(orderedMatch[1]);
+      continue;
+    }
+
+    const unorderedMatch = line.match(/^[-*+]\s+(.*)$/);
+    if (unorderedMatch) {
+      flushParagraph();
+      if (listType && listType !== "ul") {
+        flushList();
+      }
+      listType = "ul";
+      listItems.push(unorderedMatch[1]);
+      continue;
+    }
+
+    flushList();
+
+    if (/^([-*_]){3,}$/.test(line.trim())) {
+      flushParagraph();
+      blocks.push("<hr />");
+      continue;
+    }
+
+    paragraph.push(line.trim());
+  }
+
+  flushParagraph();
+  flushQuote();
+  flushList();
+  if (inCode) {
+    flushCode();
+  }
+
+  return blocks.join("");
+}
+
+function renderDayNoteCard(day) {
+  const note = noteState(day.number);
+
+  return `
+    <div class="note-shell">
+      <div class="note-toolbar">
+        <div>
+          <h5>写入本地 SQLite 的 Markdown 备注</h5>
+          <p>原文保存在本地 Python 服务的 SQLite 里，支持标题、列表、引用、代码块和链接预览。</p>
+        </div>
+        <div class="note-toolbar-actions">
+          <button class="action-button subtle" data-reload-note="${day.number}" ${note.loading || note.saving ? "disabled" : ""}>重新读取</button>
+          <button class="action-button accent" data-save-note="${day.number}" ${note.loading || note.saving ? "disabled" : ""}>${note.saving ? "保存中..." : "保存备注"}</button>
+        </div>
+      </div>
+
+      <div class="note-hint-row">
+        <span class="note-hint-chip"># 标题</span>
+        <span class="note-hint-chip">- 列表</span>
+        <span class="note-hint-chip">&gt; 引用</span>
+        <span class="note-hint-chip">\`行内代码\`</span>
+        <span class="note-hint-chip">\`\`\`代码块\`\`\`</span>
+        <span class="note-hint-chip">[链接](https://...)</span>
+      </div>
+
+      <p class="note-status ${noteStatusClass(note)}" data-note-status="${day.number}">${escapeHtml(noteStatusText(note))}</p>
+
+      <div class="note-workbench">
+        <div class="note-editor-stack">
+          <label class="note-label" for="note-editor-${day.number}">Markdown 编辑区</label>
+          <textarea
+            id="note-editor-${day.number}"
+            class="note-editor"
+            data-note-editor="${day.number}"
+            placeholder="记录今天的源码路径、实验日志、关键问题、检测点和结论..."
+            ${note.loading ? "disabled" : ""}
+          >${escapeHtml(note.draft)}</textarea>
+        </div>
+
+        <div class="note-preview-card">
+          <div class="note-preview-head">
+            <strong>预览</strong>
+            <span>${note.updatedAt ? `最近保存：${escapeHtml(formatDateTime(note.updatedAt))}` : "尚未保存"}</span>
+          </div>
+          <div class="markdown-body" data-note-preview="${day.number}">
+            ${renderMarkdown(note.draft)}
+          </div>
+        </div>
+      </div>
     </div>
   `;
+}
+
+function syncVisibleNoteCard(dayNumber) {
+  const note = noteState(dayNumber);
+  const status = document.querySelector(`[data-note-status="${dayNumber}"]`);
+  if (status) {
+    status.className = `note-status ${noteStatusClass(note)}`;
+    status.textContent = noteStatusText(note);
+  }
+
+  const preview = document.querySelector(`[data-note-preview="${dayNumber}"]`);
+  if (preview) {
+    preview.innerHTML = renderMarkdown(note.draft);
+  }
+
+  const saveButton = document.querySelector(`[data-save-note="${dayNumber}"]`);
+  if (saveButton) {
+    saveButton.textContent = note.saving ? "保存中..." : "保存备注";
+    saveButton.toggleAttribute("disabled", note.loading || note.saving);
+  }
+
+  const reloadButton = document.querySelector(`[data-reload-note="${dayNumber}"]`);
+  if (reloadButton) {
+    reloadButton.toggleAttribute("disabled", note.loading || note.saving);
+  }
 }
 
 function matchesSearch(parts) {
@@ -688,6 +1056,11 @@ function detailLinks(links) {
   return `<div class="detail-links">${links.join("")}</div>`;
 }
 
+function openDetailSection(sectionKey) {
+  state.detailSection = sectionKey;
+  render();
+}
+
 function renderSectionBlocks(items) {
   return `
     <div class="detail-section-stack">
@@ -862,6 +1235,12 @@ function currentDetailSections() {
       content: renderList(item.learning_focus),
     },
     {
+      key: "day-note",
+      title: "当日备注",
+      description: "这里记录你自己的源码路径、实验日志、问题清单和结论，支持 Markdown 并写入本地 SQLite。",
+      content: renderDayNoteCard(item),
+    },
+    {
       key: "day-objectives",
       title: "今日目标",
       description: "先确认这一天的输出目标，再开始啃技术细节。",
@@ -953,6 +1332,14 @@ function renderDayDetail(day) {
   const done = isDayCompleted(day.number);
   const prevDay = dayMap.get(day.number - 1) || null;
   const nextDay = dayMap.get(day.number + 1) || null;
+  const note = noteState(day.number);
+  const noteSummary = note.loading
+    ? "备注读取中"
+    : noteHasUnsavedChanges(note)
+      ? "备注未保存"
+      : note.updatedAt
+        ? `备注已保存 · ${formatDateTime(note.updatedAt)}`
+        : "还没有备注";
 
   return `
     <section class="detail-shell">
@@ -964,6 +1351,7 @@ function renderDayDetail(day) {
           ${renderChips([day.mode, ...day.tags.filter((tag) => !GENERIC_MODES.has(tag)).slice(0, 4)])}
           ${detailHeaderActions([
             `<button class="action-button ${done ? "subtle" : "accent"}" data-toggle-day="${day.number}">${done ? "取消完成" : "标记完成"}</button>`,
+            `<button class="action-button subtle" data-open-detail-section="day-note">当日备注</button>`,
             `<button class="action-button ghost" data-open-week="${day.week_number}">查看 Week ${day.week_number}</button>`,
             `<button class="action-button ghost" data-open-phase="${day.phase_number}">查看 Phase ${day.phase_number}</button>`,
           ])}
@@ -1000,6 +1388,13 @@ function renderDayDetail(day) {
                 <span>${nextDay ? `Day ${nextDay.number}` : "已到终点"}</span>
               </div>
               <p class="detail-copy">${escapeHtml(day.next_step)}</p>
+            </div>
+            <div class="scope-line">
+              <div class="progress-line-head">
+                <strong>备注状态</strong>
+                <span>${escapeHtml(noteSummary)}</span>
+              </div>
+              <button class="link-chip" data-open-detail-section="day-note">打开备注卡片</button>
             </div>
           </div>
         </aside>
@@ -1127,6 +1522,11 @@ function renderDetail() {
     return;
   }
 
+  const note = noteState(item.number);
+  if (!note.loaded && !note.loading && !state.progressError) {
+    void loadDayNote(item.number);
+  }
+
   els.detail.innerHTML = renderDayDetail(item);
 }
 
@@ -1143,6 +1543,7 @@ function revealDay(dayNumber) {
   state.detailSection = "day-learning-focus";
   renderWeekOptions();
   render();
+  void loadDayNote(day.number);
 }
 
 function revealWeek(weekNumber) {
@@ -1253,6 +1654,12 @@ document.addEventListener("click", async (event) => {
     return;
   }
 
+  const openDetailSectionButton = event.target.closest("[data-open-detail-section]");
+  if (openDetailSectionButton) {
+    openDetailSection(openDetailSectionButton.dataset.openDetailSection);
+    return;
+  }
+
   const detailStepButton = event.target.closest("[data-step-detail-section]");
   if (detailStepButton) {
     if (detailStepButton.hasAttribute("disabled")) {
@@ -1291,6 +1698,31 @@ document.addEventListener("click", async (event) => {
     return;
   }
 
+  const saveNoteButton = event.target.closest("[data-save-note]");
+  if (saveNoteButton) {
+    const dayNumber = Number(saveNoteButton.dataset.saveNote);
+    const note = noteState(dayNumber);
+    if (note.loading || note.saving) {
+      return;
+    }
+    await saveDayNote(dayNumber);
+    return;
+  }
+
+  const reloadNoteButton = event.target.closest("[data-reload-note]");
+  if (reloadNoteButton) {
+    const dayNumber = Number(reloadNoteButton.dataset.reloadNote);
+    const note = noteState(dayNumber);
+    if (note.loading || note.saving) {
+      return;
+    }
+    if (noteHasUnsavedChanges(note) && !window.confirm("当前备注有未保存修改，确认重新从 SQLite 读取并覆盖编辑区吗？")) {
+      return;
+    }
+    await loadDayNote(dayNumber, { force: true });
+    return;
+  }
+
   if (event.target.closest("[data-continue-button]")) {
     continueLearning();
     return;
@@ -1318,6 +1750,19 @@ document.addEventListener("click", async (event) => {
 els.searchInput.addEventListener("input", (event) => {
   state.search = event.target.value.trim();
   render();
+});
+
+document.addEventListener("input", (event) => {
+  const noteEditor = event.target.closest("[data-note-editor]");
+  if (!noteEditor) {
+    return;
+  }
+
+  const dayNumber = Number(noteEditor.dataset.noteEditor);
+  const note = noteState(dayNumber);
+  note.draft = noteEditor.value;
+  note.error = "";
+  syncVisibleNoteCard(dayNumber);
 });
 
 els.weekSelect.addEventListener("change", (event) => {
