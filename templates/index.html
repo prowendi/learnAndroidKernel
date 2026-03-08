@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Android 蓝队 168 天学习控制台</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+{{INLINE_TAILWIND_THEME}}
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar panel panel-ink">
+        <div class="brand-block">
+          <span class="brand-mark">Android Blue Team</span>
+          <div>
+            <h1>168 天学习控制台</h1>
+            <p>按天执行，按周复盘，按阶段沉淀，进度通过本地 Python 服务写入 SQLite。</p>
+          </div>
+        </div>
+        <div class="topbar-side">
+          <div class="screen-switcher">
+            <button class="screen-tab is-active" data-set-screen="overview">总览界面</button>
+            <button class="screen-tab" data-set-screen="workspace">学习界面</button>
+          </div>
+          <div class="topbar-actions">
+            <a class="top-link" href="./README.md">总说明</a>
+            <a class="top-link" href="./weeks/week01/README.md">Week 汇总</a>
+            <a class="top-link" href="./phases/phase01/README.md">Phase 汇总</a>
+          </div>
+        </div>
+      </header>
+
+      <section class="hero-grid app-screen" data-screen-panel="overview">
+        <article class="hero-card panel panel-paper">
+          <div class="eyebrow">Roadmap Studio</div>
+          <h2>从系统启动、Hook、注入框架、改机对抗，一路走到蓝队检测设计</h2>
+          <p class="hero-copy">
+            这不是纯 PDF 展示页，而是一个可执行的学习站点。你可以在这里筛选 Day / Week / Phase，查看每天的详细思路，给每一天打卡，自动汇总阶段完成率，并随时跳回对应的 Markdown 文件。
+          </p>
+          <div class="hero-actions">
+            <button class="action-button accent" data-continue-button>继续未完成</button>
+            <button class="action-button ghost" data-open-current-phase>查看当前阶段</button>
+          </div>
+          <div class="hero-methods">
+            <article class="method-tile">
+              <strong>日执行</strong>
+              <p>位置、原理、验证、输出四段闭环。</p>
+            </article>
+            <article class="method-tile">
+              <strong>周复盘</strong>
+              <p>用周汇总把零散知识压成可复述结构。</p>
+            </article>
+            <article class="method-tile">
+              <strong>阶段产出</strong>
+              <p>图、表、代码、问答同步沉淀，直接服务手册和面试。</p>
+            </article>
+          </div>
+        </article>
+
+        <aside class="hero-side panel panel-ink panel-matrix">
+          <div class="eyebrow eyebrow-ghost">Mission Board</div>
+          <div class="stat-grid">
+            <article class="stat-card">
+              <span class="label">已完成</span>
+              <span class="value" data-stat-completed>0</span>
+              <span class="subvalue" data-stat-completed-sub>0 / 168</span>
+            </article>
+            <article class="stat-card">
+              <span class="label">剩余天数</span>
+              <span class="value" data-stat-remaining>168</span>
+              <span class="subvalue">按本地 SQLite 记录</span>
+            </article>
+            <article class="stat-card">
+              <span class="label">总完成率</span>
+              <span class="value" data-stat-rate>0%</span>
+              <span class="subvalue" data-stat-rate-sub>尚未开始</span>
+            </article>
+            <article class="stat-card">
+              <span class="label">下一站</span>
+              <span class="value value-small" data-stat-next-day>Day 1</span>
+              <span class="subvalue" data-stat-next-title>整体启动认知</span>
+            </article>
+          </div>
+          <div class="meter-card">
+            <div class="meter-head">
+              <strong>阶段推进</strong>
+              <span data-meter-caption>0 / 168</span>
+            </div>
+            <div class="progress-track large">
+              <span class="progress-fill" data-overall-progress-fill></span>
+            </div>
+          </div>
+          <div class="phase-progress-list" data-phase-progress-list></div>
+        </aside>
+      </section>
+
+      <section class="workspace app-screen is-hidden" data-screen-panel="workspace">
+        <div class="workspace-rail">
+          <aside class="sidebar panel panel-ink panel-command">
+            <section class="sidebar-section">
+              <label class="sidebar-label">浏览维度</label>
+              <div class="view-tabs" data-view-tabs></div>
+            </section>
+
+            <section class="sidebar-section">
+              <label class="sidebar-label" for="search">关键词</label>
+              <input id="search" class="search-input" data-search-input type="search" placeholder="例如：Zygote、Hook、SELinux、Magisk、评分模型" />
+            </section>
+
+            <section class="sidebar-section">
+              <label class="sidebar-label">阶段筛选</label>
+              <div class="phase-filters" data-phase-filters></div>
+            </section>
+
+            <section class="sidebar-section">
+              <label class="sidebar-label" for="week">周次筛选</label>
+              <select id="week" class="week-select" data-week-select></select>
+            </section>
+
+            <section class="sidebar-card">
+              <div class="sidebar-card-head">
+                <h3>学习驾驶舱</h3>
+                <span class="mini-badge" data-scope-progress>0%</span>
+              </div>
+              <div data-quick-summary></div>
+              <div class="action-stack">
+                <button class="action-button accent" data-continue-button>继续未完成</button>
+                <button class="action-button subtle" data-reset-progress>清空打卡</button>
+              </div>
+            </section>
+
+            <section class="sidebar-card">
+              <div class="sidebar-card-head">
+                <h3>最近完成</h3>
+                <span class="mini-badge" data-recent-count>0</span>
+              </div>
+              <div data-recent-completed></div>
+            </section>
+          </aside>
+
+          <section class="list-panel panel panel-paper">
+            <div class="panel-heading">
+              <div>
+                <h3 data-list-title>按天推进</h3>
+                <p data-list-subtitle>选择任意一项查看详情。</p>
+              </div>
+              <div class="results-badge" data-result-count>0</div>
+            </div>
+            <div class="item-scroll" data-item-list></div>
+          </section>
+        </div>
+
+        <section class="detail-panel panel panel-paper detail-archive">
+          <div data-detail></div>
+        </section>
+      </section>
+    </main>
+
+    <div class="service-overlay is-hidden" data-service-overlay>
+      <div class="service-overlay-card">
+        <div class="eyebrow">Local Service Required</div>
+        <h2>未检测到本地 Python 进度服务</h2>
+        <p class="service-overlay-copy" data-service-overlay-message>
+          当前页面无法连接 SQLite 进度服务。请先启动本地 Python 服务，再重新进入学习站点。
+        </p>
+        <div class="service-overlay-command">
+          <span>启动命令</span>
+          <code>python3 server.py</code>
+        </div>
+        <div class="service-overlay-command">
+          <span>打开地址</span>
+          <code>http://127.0.0.1:8000/index.html</code>
+        </div>
+        <div class="service-overlay-actions">
+          <button class="action-button accent" data-retry-service>重试连接</button>
+          <a class="action-button ghost" href="./README.md">查看说明</a>
+        </div>
+      </div>
+    </div>
+
+    <script src="./study-plan-data.js"></script>
+    <script src="./assets/app.js"></script>
+  </body>
+</html>
