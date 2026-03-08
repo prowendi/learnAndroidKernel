@@ -52,12 +52,69 @@
 - 今天至少留下一个可复用成果：图、表、代码、脚本、流程说明或结构化笔记。
 - 能明确指出今天涉及的关键文件、命令、对象、攻击面或检测锚点。
 
+## 完整学习内容
+### 1. 学习重点
+- 先用 5 分钟回答「性能影响评估与优化 在 Phase 6 / Week 22 主线中的位置是什么」。
+- 重点盯启动边界：bootloader -> kernel -> init -> zygote -> system_server，每一层都要记启动入口、权限边界和可观测日志。
+- 今天的结论至少要同时回答原理、攻击面和检测面三个维度。
+- 今天优先啃透参考资料前两项：Android Bootloader Overview、Android Boot Flow。
+
+### 2. 开始前准备
+- 先新建今日笔记页，固定使用「位置 / 原理 / 证据 / 检测点 / 问题清单」五栏模板。
+- 快速浏览今日目标、核心问题和 PDF 原始任务，先圈出 3 个今天必须讲清的点：性能影响评估与优化、概念学习、本周主题。
+- 准备一个最轻量的验证动作，哪怕只是源码定位、命令观察或结构图草绘，也不要纯阅读结束。
+- 把参考资料中的前 2-3 个链接提前打开，建议按「Android Bootloader Overview」 -> 「Android Boot Flow」 的顺序推进。
+
+### 3. 执行步骤
+#### 1. 建立知识坐标
+- 先写下「性能影响评估与优化」位于系统哪一层、解决什么问题、和本周主线怎么连接。
+- 性能影响评估与优化 在本周主线里的位置是什么？
+- 浏览今日任务后先圈定 3 个关键词，防止阅读时失焦。
+
+#### 2. 精读权威资料
+- 学习性能评估的基本方法（插桩、profiling）
+- 按顺序查看参考资料：Android Bootloader Overview -> Android Boot Flow -> Optimize boot times。
+- 每读完一段，马上记下输入、输出、边界和关键对象。
+
+#### 3. 做一次验证动作
+- 为你的检测方案设计一个轻量级性能测试用例（如：检测逻辑执行耗时）
+- 验证动作要留下证据，不接受『看懂了』但没有任何记录。
+- 如果发现和预期不一致，先记录现象，不急着给结论。
+
+#### 4. 切到蓝队视角
+- 写出今天内容里最值得记录的攻击面、检测点和版本差异。
+- 补一句：攻击者最可能绕过哪里，蓝队为什么还要选这个点做检测。
+- 把今天的知识放回阶段目标里，确认它服务哪一类能力建设。
+
+#### 5. 输出闭环
+- 把今天的结论沉淀为图、表、代码说明或结构化笔记。
+- 输出物中必须明确写出：原理主线、攻击面、检测锚点、版本差异或实验结论。
+- 最后用 5-10 分钟脱稿复述一遍，检查自己是不是真的能讲出来。
+
+### 4. 常见误区
+- 不要只摘抄名词和结论，必须留下源码路径、命令输出、图表或实验日志中的至少一种证据。
+- 不要一上来就横向扩展太多资料，先把今天主线吃透，再补周边知识。
+- 不要只记攻击技巧，必须同时写出蓝队可落地的观测点、误报风险和稳定性边界。
+
+### 5. 今日交付物
+- 至少产出一份结构化记录，且必须包含：今日主题、核心原理、证据链、检测点、未解决问题。
+- 目录里至少保留一个可以复用的成果：图、表、脚本、代码片段、实验截图或问答草稿。
+- 输出一页概念说明，至少写清位置、边界、输入输出和蓝队视角下的重要性。
+
 ## 阶段产出对齐
 - 个人蓝队技术手册（PDF / Blog） - 体系化的知识输出
 - 简历项目重构（偏防御） - 聚焦蓝队能力的更新简历
 - 组合检测与风险评分模型设计文档
 - 可演进检测系统架构图
 - 面试题库与系统设计回答框架
+
+## 参考资料
+1. [Android Bootloader Overview](https://source.android.com/docs/core/architecture/bootloader) · 官方文档 · 先看设备引导阶段的职责边界，再把内核和 userspace 接起来。
+1. [Android Boot Flow](https://source.android.com/docs/security/features/verifiedboot/boot-flow) · 官方文档 · 理解 bootloader、kernel、init 与 verified boot 的先后关系。
+1. [Optimize boot times](https://source.android.com/docs/core/perf/boot-times) · 官方文档 · 适合补系统启动阶段的时序、日志观测点和性能瓶颈。
+1. [Play Integrity API Setup](https://developer.android.com/google/play/integrity/setup) · 官方文档 · 从平台能力角度理解环境与完整性检测。
+1. [Play Integrity Native Setup](https://developer.android.com/google/play/integrity/native-setup) · 官方文档 · native 检测或 SDK 接入场景下优先看这个。
+1. [Play Integrity Remediation](https://developer.android.com/google/play/integrity/remediation) · 官方文档 · 设计策略闭环、处置和回退时可参考。
 
 ## 明日衔接
 - 明天进入 Day 153 · 可演进架构设计，今天的笔记至少保留关键图、命令、问题清单与结论。

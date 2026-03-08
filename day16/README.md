@@ -54,9 +54,65 @@
 - 今天至少留下一个可复用成果：图、表、代码、脚本、流程说明或结构化笔记。
 - 能明确指出今天涉及的关键文件、命令、对象、攻击面或检测锚点。
 
+## 完整学习内容
+### 1. 学习重点
+- 先用 5 分钟回答「dex / oat / vdex 在 Phase 1 / Week 3 主线中的位置是什么」。
+- 重点盯运行时边界：ClassLoader、DexFile、ArtMethod、JNI 交界和执行模式切换。
+- 今天的结论至少要同时回答原理、攻击面和检测面三个维度。
+- 今天优先啃透参考资料前两项：DEX Format、Dalvik Bytecode。
+
+### 2. 开始前准备
+- 先新建今日笔记页，固定使用「位置 / 原理 / 证据 / 检测点 / 问题清单」五栏模板。
+- 快速浏览今日目标、核心问题和 PDF 原始任务，先圈出 3 个今天必须讲清的点：dex / oat / vdex、概念学习、本周主题。
+- 准备一个最轻量的验证动作，哪怕只是源码定位、命令观察或结构图草绘，也不要纯阅读结束。
+- 把参考资料中的前 2-3 个链接提前打开，建议按「DEX Format」 -> 「Dalvik Bytecode」 的顺序推进。
+
+### 3. 执行步骤
+#### 1. 建立知识坐标
+- 先写下「dex / oat / vdex」位于系统哪一层、解决什么问题、和本周主线怎么连接。
+- dex / oat / vdex 在本周主线里的位置是什么？
+- 浏览今日任务后先圈定 3 个关键词，防止阅读时失焦。
+
+#### 2. 精读权威资料
+- 理解 dex 文件结构
+- 按顺序查看参考资料：DEX Format -> Dalvik Bytecode -> Instruction Formats。
+- 每读完一段，马上记下输入、输出、边界和关键对象。
+
+#### 3. 做一次验证动作
+- 记录三者的关系
+- 验证动作要留下证据，不接受『看懂了』但没有任何记录。
+- 如果发现和预期不一致，先记录现象，不急着给结论。
+
+#### 4. 切到蓝队视角
+- 写出今天内容里最值得记录的攻击面、检测点和版本差异。
+- 补一句：攻击者最可能绕过哪里，蓝队为什么还要选这个点做检测。
+- 把今天的知识放回阶段目标里，确认它服务哪一类能力建设。
+
+#### 5. 输出闭环
+- 记录三者的关系
+- 输出物中必须明确写出：原理主线、攻击面、检测锚点、版本差异或实验结论。
+- 最后用 5-10 分钟脱稿复述一遍，检查自己是不是真的能讲出来。
+
+### 4. 常见误区
+- 不要只摘抄名词和结论，必须留下源码路径、命令输出、图表或实验日志中的至少一种证据。
+- 不要一上来就横向扩展太多资料，先把今天主线吃透，再补周边知识。
+
+### 5. 今日交付物
+- 至少产出一份结构化记录，且必须包含：今日主题、核心原理、证据链、检测点、未解决问题。
+- 目录里至少保留一个可以复用的成果：图、表、脚本、代码片段、实验截图或问答草稿。
+- 输出一页概念说明，至少写清位置、边界、输入输出和蓝队视角下的重要性。
+
 ## 阶段产出对齐
 - Android 启动链路图（含可信边界）
 - 一篇完整笔记： 系统完整性在哪些阶段最容易被破坏？✨
+
+## 参考资料
+1. [DEX Format](https://source.android.com/docs/core/runtime/dex-format) · 官方文档 · 看 dex header、class_def、method_id 等核心结构。
+1. [Dalvik Bytecode](https://source.android.com/docs/core/runtime/dalvik-bytecode) · 官方文档 · 适合理解指令级执行模型和 bytecode 语义。
+1. [Instruction Formats](https://source.android.com/docs/core/runtime/instruction-formats) · 官方文档 · 用于补齐指令编码与反汇编阅读能力。
+1. [ART Runtime Overview](https://source.android.com/docs/core/runtime) · 官方文档 · 建立 ART 模块、执行模式和运行时职责的全局认知。
+1. [Configure ART](https://source.android.com/docs/core/runtime/configure) · 官方文档 · 补 JIT、AOT、profile 与编译配置的工程视角。
+1. [ART Module](https://source.android.com/docs/core/ota/modular-system/art) · 官方文档 · 帮助理解 ART 独立模块化后的演进和部署边界。
 
 ## 明日衔接
 - 明天进入 Day 17 · Dex 加载流程，今天的笔记至少保留关键图、命令、问题清单与结论。

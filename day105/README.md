@@ -56,12 +56,70 @@
 - 能明确指出今天涉及的关键文件、命令、对象、攻击面或检测锚点。
 - 输出物已经过一次脱稿复述或模拟讲解，而不是只停留在书面整理。
 
+## 完整学习内容
+### 1. 学习重点
+- 先用 5 分钟回答「Week 15 总结 在 Phase 4 / Week 15 主线中的位置是什么」。
+- 重点盯环境一致性，不要只看单一指纹，至少从属性、硬件、行为和 Binder 交叉验证。
+- 复盘时要把『看过』和『能解释』分开，凡是解释不顺的点都要回到证据链。
+- 今天优先啃透参考资料前两项：Play Integrity API Setup、Play Integrity Native Setup。
+
+### 2. 开始前准备
+- 先新建今日笔记页，固定使用「位置 / 原理 / 证据 / 检测点 / 问题清单」五栏模板。
+- 快速浏览今日目标、核心问题和 PDF 原始任务，先圈出 3 个今天必须讲清的点：Week 15 总结、复盘输出、本周主题。
+- 先闭卷复述，不要一开始就翻资料；卡住的点再回到源码、文档或实验记录补证据。
+- 把参考资料中的前 2-3 个链接提前打开，建议按「Play Integrity API Setup」 -> 「Play Integrity Native Setup」 的顺序推进。
+
+### 3. 执行步骤
+#### 1. 先闭卷复述
+- 不看资料，先把「Week 15 总结」涉及的主线、术语和结论讲一遍。
+- 不看资料，能否完整复述 Week 15 总结 的核心知识点？
+- 把卡壳点单独列出来，后续只回查这些点，避免无效重读。
+
+#### 2. 回查证据链
+- 围绕「Week 15 总结」补一轮官方文档、源码入口或权威资料。
+- 重点回查参考资料：Play Integrity API Setup、Play Integrity Native Setup、Play Integrity Remediation。
+- 确认每个重要结论都能找到对应的源码、日志、论文或实验支撑。
+
+#### 3. 做一轮聚合整理
+- 输出"环境一致性检测指标体系"文档
+- 明确写出：本周最强理解、最薄弱理解、下一周需要补的前置知识。
+- 删除重复笔记和低价值摘抄，只保留能复用的内容。
+
+#### 4. 转成可复用资产
+- 把本周内容压成一页周总结、一张关键图和一组高频问答。
+- 如果某个点还讲不明白，就不要写成『已掌握』，而是标注回炉。
+- 给下一周留一个明确的衔接问题，保证学习链不断。
+
+#### 5. 输出闭环
+- 输出"环境一致性检测指标体系"文档
+- 输出物中必须明确写出：原理主线、攻击面、检测锚点、版本差异或实验结论。
+- 最后用 5-10 分钟脱稿复述一遍，检查自己是不是真的能讲出来。
+
+### 4. 常见误区
+- 不要只摘抄名词和结论，必须留下源码路径、命令输出、图表或实验日志中的至少一种证据。
+- 不要一上来就横向扩展太多资料，先把今天主线吃透，再补周边知识。
+- 不要一边翻资料一边假装复盘，先闭卷暴露薄弱点才有意义。
+- 不要只记攻击技巧，必须同时写出蓝队可落地的观测点、误报风险和稳定性边界。
+
+### 5. 今日交付物
+- 至少产出一份结构化记录，且必须包含：今日主题、核心原理、证据链、检测点、未解决问题。
+- 目录里至少保留一个可以复用的成果：图、表、脚本、代码片段、实验截图或问答草稿。
+- 输出一份复盘清单，明确『已掌握 / 待补证据 / 下阶段补课』三类状态。
+
 ## 阶段产出对齐
 - 一篇系统文档： "为什么单点检测必然失败？"（需包含攻击面分析与防御体系设计）✨
 - 改机与检测全景图（攻击树+防御网）
 - 环境一致性检测指标体系文档
 - 一个基础的改机环境检测 PoC 脚本
 - 所有周总结笔记归档
+
+## 参考资料
+1. [Play Integrity API Setup](https://developer.android.com/google/play/integrity/setup) · 官方文档 · 从平台能力角度理解环境与完整性检测。
+1. [Play Integrity Native Setup](https://developer.android.com/google/play/integrity/native-setup) · 官方文档 · native 检测或 SDK 接入场景下优先看这个。
+1. [Play Integrity Remediation](https://developer.android.com/google/play/integrity/remediation) · 官方文档 · 设计策略闭环、处置和回退时可参考。
+1. [Proteus: Virtual Device Reconstruction for Android Environment Fingerprinting and Anti-Debugging Circumvention](https://seclab.bu.edu/papers/proteus-raid2018.pdf) · 研究论文 · 模拟器与环境指纹识别场景的经典论文。
+1. [Morpheus: Automatically Generating Heuristics to Detect Android Emulators](https://sefcom.asu.edu/publications/morpheus-acsac2014.pdf) · 研究论文 · 适合补环境检测与对抗的研究视角。
+1. [Android Virtualization](https://source.android.com/docs/core/virtualization) · 官方文档 · 建立 Android 虚拟化与隔离能力的整体认知。
 
 ## 明日衔接
 - 明天进入 Day 106 · 系统文档撰写 - 核心论点，今天的笔记至少保留关键图、命令、问题清单与结论。

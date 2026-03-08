@@ -56,12 +56,69 @@
 - 能明确指出今天涉及的关键文件、命令、对象、攻击面或检测锚点。
 - 输出物已经过一次脱稿复述或模拟讲解，而不是只停留在书面整理。
 
+## 完整学习内容
+### 1. 学习重点
+- 先用 5 分钟回答「Week 17 总结 在 Phase 5 / Week 17 主线中的位置是什么」。
+- 重点盯可信边界、策略加载点、完整性校验链和可被绕过的薄弱环节。
+- 复盘时要把『看过』和『能解释』分开，凡是解释不顺的点都要回到证据链。
+- 今天优先啃透参考资料前两项：Kernel Security Documentation、Kernel Self-Protection。
+
+### 2. 开始前准备
+- 先新建今日笔记页，固定使用「位置 / 原理 / 证据 / 检测点 / 问题清单」五栏模板。
+- 快速浏览今日目标、核心问题和 PDF 原始任务，先圈出 3 个今天必须讲清的点：Week 17 总结、复盘输出、本周主题。
+- 先闭卷复述，不要一开始就翻资料；卡住的点再回到源码、文档或实验记录补证据。
+- 把参考资料中的前 2-3 个链接提前打开，建议按「Kernel Security Documentation」 -> 「Kernel Self-Protection」 的顺序推进。
+
+### 3. 执行步骤
+#### 1. 先闭卷复述
+- 不看资料，先把「Week 17 总结」涉及的主线、术语和结论讲一遍。
+- 不看资料，能否完整复述 Week 17 总结 的核心知识点？
+- 把卡壳点单独列出来，后续只回查这些点，避免无效重读。
+
+#### 2. 回查证据链
+- 围绕「Week 17 总结」补一轮官方文档、源码入口或权威资料。
+- 重点回查参考资料：Kernel Security Documentation、Kernel Self-Protection、Linux Security Module Userspace API。
+- 确认每个重要结论都能找到对应的源码、日志、论文或实验支撑。
+
+#### 3. 做一轮聚合整理
+- 输出 Android Kernel 基础架构笔记
+- 明确写出：本周最强理解、最薄弱理解、下一周需要补的前置知识。
+- 删除重复笔记和低价值摘抄，只保留能复用的内容。
+
+#### 4. 转成可复用资产
+- 把本周内容压成一页周总结、一张关键图和一组高频问答。
+- 如果某个点还讲不明白，就不要写成『已掌握』，而是标注回炉。
+- 给下一周留一个明确的衔接问题，保证学习链不断。
+
+#### 5. 输出闭环
+- 输出 Android Kernel 基础架构笔记
+- 输出物中必须明确写出：原理主线、攻击面、检测锚点、版本差异或实验结论。
+- 最后用 5-10 分钟脱稿复述一遍，检查自己是不是真的能讲出来。
+
+### 4. 常见误区
+- 不要只摘抄名词和结论，必须留下源码路径、命令输出、图表或实验日志中的至少一种证据。
+- 不要一上来就横向扩展太多资料，先把今天主线吃透，再补周边知识。
+- 不要一边翻资料一边假装复盘，先闭卷暴露薄弱点才有意义。
+
+### 5. 今日交付物
+- 至少产出一份结构化记录，且必须包含：今日主题、核心原理、证据链、检测点、未解决问题。
+- 目录里至少保留一个可以复用的成果：图、表、脚本、代码片段、实验截图或问答草稿。
+- 输出一份复盘清单，明确『已掌握 / 待补证据 / 下阶段补课』三类状态。
+
 ## 阶段产出对齐
 - 绘制 Magisk 绕过系统完整性的完整路径图
 - Android Kernel 安全机制分析笔记
 - SELinux 策略深度解析与绕过技术文档
 - 系统完整性监控 PoC 代码
 - 内核安全事件分析模拟报告
+
+## 参考资料
+1. [Kernel Security Documentation](https://docs.kernel.org/security/index.html) · 官方文档 · 从 Linux 内核安全能力总览切入。
+1. [Kernel Self-Protection](https://docs.kernel.org/security/self-protection.html) · 官方文档 · 理解现代内核保护机制和攻击面对抗。
+1. [Linux Security Module Userspace API](https://docs.kernel.org/userspace-api/lsm.html) · 官方文档 · 看 LSM 抽象层与 Android SELinux 的连接点。
+1. [Module Signing](https://docs.kernel.org/admin-guide/module-signing.html) · 官方文档 · 理解模块签名、加载限制和完整性边界。
+1. [AVB Overview](https://source.android.com/docs/security/features/verifiedboot/avb) · 官方文档 · 理解 vbmeta、rollback index 与分区校验链。
+1. [Android Boot Flow](https://source.android.com/docs/security/features/verifiedboot/boot-flow) · 官方文档 · 配合启动链理解 Verified Boot 的参与节点。
 
 ## 明日衔接
 - 明天进入 Day 120 · SELinux 基础概念，今天的笔记至少保留关键图、命令、问题清单与结论。

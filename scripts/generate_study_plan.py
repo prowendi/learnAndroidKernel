@@ -96,6 +96,661 @@ PHASE_FOCUS_HINTS = {
 }
 
 
+def ref(title: str, url: str, ref_type: str, note: str) -> dict[str, str]:
+    return {
+        "title": title,
+        "url": url,
+        "type": ref_type,
+        "note": note,
+    }
+
+
+REFERENCE_BUNDLES = {
+    "boot_chain": [
+        ref(
+            "Android Bootloader Overview",
+            "https://source.android.com/docs/core/architecture/bootloader",
+            "官方文档",
+            "先看设备引导阶段的职责边界，再把内核和 userspace 接起来。",
+        ),
+        ref(
+            "Android Boot Flow",
+            "https://source.android.com/docs/security/features/verifiedboot/boot-flow",
+            "官方文档",
+            "理解 bootloader、kernel、init 与 verified boot 的先后关系。",
+        ),
+        ref(
+            "Optimize boot times",
+            "https://source.android.com/docs/core/perf/boot-times",
+            "官方文档",
+            "适合补系统启动阶段的时序、日志观测点和性能瓶颈。",
+        ),
+    ],
+    "init": [
+        ref(
+            "Android init README",
+            "https://android.googlesource.com/platform/system/core/+/master/init/README.md",
+            "源码说明",
+            "先读 init 语言、service、action、trigger，再进源码。",
+        ),
+        ref(
+            "init main.cpp",
+            "https://android.googlesource.com/platform/system/core/+/master/init/main.cpp",
+            "源码入口",
+            "从 PID 1 的入口定位 init 启动主线。",
+        ),
+        ref(
+            "init.cpp",
+            "https://android.googlesource.com/platform/system/core/+/master/init/init.cpp",
+            "源码入口",
+            "重点看 early init、属性服务初始化和主循环。",
+        ),
+        ref(
+            "service.cpp",
+            "https://android.googlesource.com/platform/system/core/+/master/init/service.cpp",
+            "源码入口",
+            "查看 service 生命周期、拉起逻辑和重启策略。",
+        ),
+    ],
+    "zygote": [
+        ref(
+            "app_main.cpp",
+            "https://android.googlesource.com/platform/frameworks/base/+/master/cmds/app_process/app_main.cpp",
+            "源码入口",
+            "从 app_process 进入 Zygote 启动链。",
+        ),
+        ref(
+            "ZygoteInit.java",
+            "https://android.googlesource.com/platform/frameworks/base/+/master/core/java/com/android/internal/os/ZygoteInit.java",
+            "源码入口",
+            "沿着 preload、fork、socket 初始化理解 Zygote 主流程。",
+        ),
+        ref(
+            "Zygote.java",
+            "https://android.googlesource.com/platform/frameworks/base/+/master/core/java/com/android/internal/os/Zygote.java",
+            "源码入口",
+            "补 fork、specialize 和参数校验细节。",
+        ),
+    ],
+    "system_server": [
+        ref(
+            "SystemServer.java",
+            "https://android.googlesource.com/platform/frameworks/base/+/master/services/java/com/android/server/SystemServer.java",
+            "源码入口",
+            "查看系统核心服务的启动顺序与依赖。",
+        ),
+        ref(
+            "Android Boot Flow",
+            "https://source.android.com/docs/security/features/verifiedboot/boot-flow",
+            "官方文档",
+            "帮助把 SystemServer 放回启动链全景中理解。",
+        ),
+    ],
+    "verified_boot": [
+        ref(
+            "AVB Overview",
+            "https://source.android.com/docs/security/features/verifiedboot/avb",
+            "官方文档",
+            "理解 vbmeta、rollback index 与分区校验链。",
+        ),
+        ref(
+            "Android Boot Flow",
+            "https://source.android.com/docs/security/features/verifiedboot/boot-flow",
+            "官方文档",
+            "配合启动链理解 Verified Boot 的参与节点。",
+        ),
+        ref(
+            "dm-verity",
+            "https://source.android.com/security/verifiedboot/dm-verity.html",
+            "官方文档",
+            "用于理解 block 级完整性校验与 device-mapper 机制。",
+        ),
+        ref(
+            "Boot image header",
+            "https://source.android.com/docs/core/architecture/bootloader/boot-image-header",
+            "官方文档",
+            "适合补 boot image 结构和启动镜像差异。",
+        ),
+    ],
+    "binder": [
+        ref(
+            "Binder Overview",
+            "https://source.android.com/docs/core/architecture/ipc/binder-overview",
+            "官方文档",
+            "先理解 Binder 的角色、对象模型和调用关系。",
+        ),
+        ref(
+            "Binder IPC Overview",
+            "https://source.android.com/docs/core/architecture/hidl/binder-ipc",
+            "官方文档",
+            "帮助串起 framework、native 与 driver 的边界。",
+        ),
+        ref(
+            "Binder Threading",
+            "https://source.android.com/docs/core/architecture/ipc/binder-threading",
+            "官方文档",
+            "重点看线程模型、同步语义和阻塞风险。",
+        ),
+        ref(
+            "Stable AIDL",
+            "https://source.android.com/docs/core/architecture/aidl/stable-aidl",
+            "官方文档",
+            "读 Binder 时顺手补接口演进与兼容性视角。",
+        ),
+    ],
+    "selinux": [
+        ref(
+            "Android SELinux",
+            "https://source.android.com/docs/security/features/selinux",
+            "官方文档",
+            "先建立 domain、type、allow、neverallow 的整体认知。",
+        ),
+        ref(
+            "Implement SELinux",
+            "https://source.android.com/docs/security/features/selinux/implement",
+            "官方文档",
+            "适合看 Android 工程里策略如何组织和加载。",
+        ),
+        ref(
+            "Validate SELinux",
+            "https://source.android.com/docs/security/features/selinux/validate",
+            "官方文档",
+            "配合 audit 日志与策略验证一起看。",
+        ),
+    ],
+    "art": [
+        ref(
+            "ART Runtime Overview",
+            "https://source.android.com/docs/core/runtime",
+            "官方文档",
+            "建立 ART 模块、执行模式和运行时职责的全局认知。",
+        ),
+        ref(
+            "Configure ART",
+            "https://source.android.com/docs/core/runtime/configure",
+            "官方文档",
+            "补 JIT、AOT、profile 与编译配置的工程视角。",
+        ),
+        ref(
+            "ART Module",
+            "https://source.android.com/docs/core/ota/modular-system/art",
+            "官方文档",
+            "帮助理解 ART 独立模块化后的演进和部署边界。",
+        ),
+    ],
+    "dex": [
+        ref(
+            "DEX Format",
+            "https://source.android.com/docs/core/runtime/dex-format",
+            "官方文档",
+            "看 dex header、class_def、method_id 等核心结构。",
+        ),
+        ref(
+            "Dalvik Bytecode",
+            "https://source.android.com/docs/core/runtime/dalvik-bytecode",
+            "官方文档",
+            "适合理解指令级执行模型和 bytecode 语义。",
+        ),
+        ref(
+            "Instruction Formats",
+            "https://source.android.com/docs/core/runtime/instruction-formats",
+            "官方文档",
+            "用于补齐指令编码与反汇编阅读能力。",
+        ),
+    ],
+    "jni": [
+        ref(
+            "JNI Tips",
+            "https://developer.android.com/training/articles/perf-jni",
+            "官方文档",
+            "优先看 Java/Native 交界处的数据、线程和引用管理。",
+        ),
+        ref(
+            "Verifying App Behavior on the Android Runtime",
+            "https://developer.android.com/guide/practices/verifying-apps-art",
+            "官方文档",
+            "帮助把 JNI 与 ART 的验证与性能约束放到一起看。",
+        ),
+    ],
+    "elf": [
+        ref(
+            "ELF gABI",
+            "https://refspecs.linuxfoundation.org/elf/gabi4+/contents.html",
+            "规范",
+            "查 ELF 头、程序头、节头、重定位等基础定义。",
+        ),
+        ref(
+            "dlopen(3)",
+            "https://man7.org/linux/man-pages/man3/dlopen.3.html",
+            "系统手册",
+            "理解运行时装载共享对象的入口行为。",
+        ),
+        ref(
+            "dlsym(3)",
+            "https://man7.org/linux/man-pages/man3/dlsym.3.html",
+            "系统手册",
+            "用于理解符号查找、hook 点与导出函数解析。",
+        ),
+    ],
+    "linker": [
+        ref(
+            "linker_main.cpp",
+            "https://android.googlesource.com/platform/bionic/+/master/linker/linker_main.cpp",
+            "源码入口",
+            "从 bionic linker 入口看 so 装载与 relocation 主线。",
+        ),
+        ref(
+            "linker_soinfo.cpp",
+            "https://android.googlesource.com/platform/bionic/+/master/linker/linker_soinfo.cpp",
+            "源码入口",
+            "适合理解 soinfo、依赖关系和符号解析。",
+        ),
+        ref(
+            "ELF gABI",
+            "https://refspecs.linuxfoundation.org/elf/gabi4+/contents.html",
+            "规范",
+            "读 linker 时回查 ELF 结构与重定位定义。",
+        ),
+    ],
+    "native_hook": [
+        ref(
+            "dlopen(3)",
+            "https://man7.org/linux/man-pages/man3/dlopen.3.html",
+            "系统手册",
+            "看 hook 前提里的装载与符号解析流程。",
+        ),
+        ref(
+            "dlsym(3)",
+            "https://man7.org/linux/man-pages/man3/dlsym.3.html",
+            "系统手册",
+            "适合理解 symbol hook、PLT/GOT hook 的查找路径。",
+        ),
+        ref(
+            "/proc/pid/maps",
+            "https://man7.org/linux/man-pages/man5/proc_pid_maps.5.html",
+            "系统手册",
+            "配合 inline hook 与 so 装载观察内存布局。",
+        ),
+        ref(
+            "Armv8-A Instruction Set Architecture",
+            "https://developer.arm.com/-/media/Arm%20Developer%20Community/PDF/Learn%20the%20Architecture/Armv8-A%20Instruction%20Set%20Architecture.pdf?revision=ebf53406-04fd-4c67-a485-1b329febfb3e",
+            "官方资料",
+            "看 ARM64 指令、分支、寄存器与跳转改写的基础。",
+        ),
+    ],
+    "ptrace": [
+        ref(
+            "ptrace(2)",
+            "https://man7.org/linux/man-pages/man2/ptrace.2.html",
+            "系统手册",
+            "理解调试、附加、寄存器修改和进程观察能力。",
+        ),
+        ref(
+            "/proc/pid/maps",
+            "https://man7.org/linux/man-pages/man5/proc_pid_maps.5.html",
+            "系统手册",
+            "和 ptrace 一起观察进程地址空间与映射。",
+        ),
+    ],
+    "proc_maps": [
+        ref(
+            "/proc/pid/maps",
+            "https://man7.org/linux/man-pages/man5/proc_pid_maps.5.html",
+            "系统手册",
+            "观察内存映射、so 装载区间和匿名段。",
+        ),
+        ref(
+            "/proc/pid/map_files",
+            "https://man7.org/linux/man-pages/man5/proc_pid_map_files.5.html",
+            "系统手册",
+            "用于把映射区间反查到具体文件。",
+        ),
+        ref(
+            "getauxval(3)",
+            "https://man7.org/linux/man-pages/man3/getauxval.3.html",
+            "系统手册",
+            "适合补 auxv、平台能力和 ELF 辅助向量的读取。",
+        ),
+    ],
+    "frida": [
+        ref(
+            "Frida for Android",
+            "https://frida.re/docs/android/",
+            "官方文档",
+            "先看 Android 侧部署、注入和启动方式。",
+        ),
+        ref(
+            "Frida JavaScript API",
+            "https://frida.re/docs/javascript-api/",
+            "官方文档",
+            "读 hook、interceptor、memory API 时可随时回查。",
+        ),
+        ref(
+            "frida-trace",
+            "https://frida.re/docs/frida-trace/",
+            "官方文档",
+            "适合快速做函数级实验和观察。",
+        ),
+        ref(
+            "Stalker",
+            "https://frida.re/docs/stalker/",
+            "官方文档",
+            "用于动态执行流跟踪和热点路径分析。",
+        ),
+    ],
+    "xposed": [
+        ref(
+            "Xposed API Reference",
+            "https://api.xposed.info/reference/packages.html",
+            "项目文档",
+            "先把 Xposed 的公开 API 能力边界看清楚。",
+        ),
+        ref(
+            "IXposedHookZygoteInit",
+            "https://api.xposed.info/reference/de/robv/android/xposed/IXposedHookZygoteInit.html",
+            "项目文档",
+            "读 Zygote 注入时重点回看这个入口接口。",
+        ),
+        ref(
+            "XposedBridge",
+            "https://github.com/rovo89/XposedBridge",
+            "项目源码",
+            "适合对照 Method Hook 的桥接实现。",
+        ),
+    ],
+    "lsposed": [
+        ref(
+            "LSPosed Wiki",
+            "https://github.com/LSPosed/LSPosed/wiki",
+            "项目文档",
+            "先看 LSPosed 的架构、兼容性和模块能力。",
+        ),
+        ref(
+            "LSPosed Repository",
+            "https://github.com/LSPosed/LSPosed",
+            "项目源码",
+            "源码入口用来观察框架演进与兼容层。",
+        ),
+        ref(
+            "LSPosed Native Hook",
+            "https://github.com/LSPosed/LSPosed/wiki/Native-Hook",
+            "项目文档",
+            "补 native hook 扩展与检测面。",
+        ),
+        ref(
+            "LSPlant",
+            "https://github.com/LSPosed/LSPlant",
+            "项目源码",
+            "Method Hook 和 ArtMethod 分析时很有用。",
+        ),
+    ],
+    "zygisk": [
+        ref(
+            "Magisk Guides",
+            "https://topjohnwu.github.io/Magisk/guides.html",
+            "项目文档",
+            "先看 Magisk 模块体系、挂载与运行时机制。",
+        ),
+        ref(
+            "Magisk Repository",
+            "https://github.com/topjohnwu/Magisk",
+            "项目源码",
+            "适合追 Zygisk 在 Magisk 工程中的注入链。",
+        ),
+        ref(
+            "Zygisk Module Sample",
+            "https://github.com/topjohnwu/zygisk-module-sample",
+            "示例项目",
+            "模块开发日可直接对照最小可运行样例。",
+        ),
+    ],
+    "riru": [
+        ref(
+            "Riru Repository",
+            "https://github.com/RikkaApps/Riru",
+            "项目源码",
+            "用于比较 Zygisk 之前的 Zygote 注入路线。",
+        ),
+        ref(
+            "LSPosed Wiki",
+            "https://github.com/LSPosed/LSPosed/wiki",
+            "项目文档",
+            "可补 LSPosed/Riru 生态里的兼容思路。",
+        ),
+    ],
+    "system_properties": [
+        ref(
+            "Add System Properties",
+            "https://source.android.com/docs/core/architecture/configuration/add-system-properties",
+            "官方文档",
+            "理解系统属性的定义、作用域和访问路径。",
+        ),
+        ref(
+            "Android init README",
+            "https://android.googlesource.com/platform/system/core/+/master/init/README.md",
+            "源码说明",
+            "看 property service、属性触发器和 rc 关系。",
+        ),
+    ],
+    "framework": [
+        ref(
+            "SystemServer.java",
+            "https://android.googlesource.com/platform/frameworks/base/+/master/services/java/com/android/server/SystemServer.java",
+            "源码入口",
+            "框架服务、系统服务和 hook 点分析时常用入口。",
+        ),
+        ref(
+            "Binder Overview",
+            "https://source.android.com/docs/core/architecture/ipc/binder-overview",
+            "官方文档",
+            "理解 Framework Hook 与系统服务边界时很好用。",
+        ),
+    ],
+    "hal": [
+        ref(
+            "Android HAL Overview",
+            "https://source.android.com/docs/core/architecture/hal",
+            "官方文档",
+            "先把 framework、HAL、vendor 边界理清。",
+        ),
+        ref(
+            "Sensors HAL 2.0",
+            "https://source.android.com/docs/core/interaction/sensors/sensors-hal2",
+            "官方文档",
+            "传感器与改机识别场景里可重点参考。",
+        ),
+    ],
+    "virtualization": [
+        ref(
+            "Android Virtualization",
+            "https://source.android.com/docs/core/virtualization",
+            "官方文档",
+            "建立 Android 虚拟化与隔离能力的整体认知。",
+        ),
+        ref(
+            "Microdroid",
+            "https://source.android.com/docs/core/virtualization/microdroid",
+            "官方文档",
+            "看轻量虚拟机与 guest payload 模型。",
+        ),
+        ref(
+            "Virtualization Security",
+            "https://source.android.com/docs/core/virtualization/security",
+            "官方文档",
+            "适合切到蓝队视角看隔离与攻击面。",
+        ),
+    ],
+    "emulator": [
+        ref(
+            "Android Emulator",
+            "https://developer.android.com/studio/run/emulator",
+            "官方文档",
+            "理解官方模拟器能力边界与运行方式。",
+        ),
+        ref(
+            "Managing AVDs",
+            "https://developer.android.com/studio/run/managing-avds",
+            "官方文档",
+            "用于配置、管理和复现实验环境。",
+        ),
+        ref(
+            "Emulator Command Line",
+            "https://developer.android.com/studio/run/emulator-commandline",
+            "官方文档",
+            "适合自动化实验与参数级观察。",
+        ),
+    ],
+    "unidbg": [
+        ref(
+            "unidbg",
+            "https://github.com/zhkl0228/unidbg",
+            "项目源码",
+            "模拟执行环境分析时直接看仓库与示例代码。",
+        ),
+        ref(
+            "Android Emulator",
+            "https://developer.android.com/studio/run/emulator",
+            "官方文档",
+            "用于和真实模拟器能力做对比。",
+        ),
+    ],
+    "integrity": [
+        ref(
+            "Play Integrity API Setup",
+            "https://developer.android.com/google/play/integrity/setup",
+            "官方文档",
+            "从平台能力角度理解环境与完整性检测。",
+        ),
+        ref(
+            "Play Integrity Native Setup",
+            "https://developer.android.com/google/play/integrity/native-setup",
+            "官方文档",
+            "native 检测或 SDK 接入场景下优先看这个。",
+        ),
+        ref(
+            "Play Integrity Remediation",
+            "https://developer.android.com/google/play/integrity/remediation",
+            "官方文档",
+            "设计策略闭环、处置和回退时可参考。",
+        ),
+    ],
+    "kernel": [
+        ref(
+            "Kernel Security Documentation",
+            "https://docs.kernel.org/security/index.html",
+            "官方文档",
+            "从 Linux 内核安全能力总览切入。",
+        ),
+        ref(
+            "Kernel Self-Protection",
+            "https://docs.kernel.org/security/self-protection.html",
+            "官方文档",
+            "理解现代内核保护机制和攻击面对抗。",
+        ),
+        ref(
+            "Linux Security Module Userspace API",
+            "https://docs.kernel.org/userspace-api/lsm.html",
+            "官方文档",
+            "看 LSM 抽象层与 Android SELinux 的连接点。",
+        ),
+    ],
+    "proc_sysfs": [
+        ref(
+            "proc Filesystem",
+            "https://docs.kernel.org/6.12/filesystems/proc.html",
+            "官方文档",
+            "用于梳理 /proc 能暴露的进程与系统状态信息。",
+        ),
+        ref(
+            "sysfs",
+            "https://docs.kernel.org/filesystems/sysfs.html",
+            "官方文档",
+            "理解设备、驱动、kobject 的用户态暴露面。",
+        ),
+    ],
+    "kernel_debug": [
+        ref(
+            "Kernel Debugging with GDB",
+            "https://docs.kernel.org/6.1/dev-tools/gdb-kernel-debugging.html",
+            "官方文档",
+            "看内核调试的基本套路和符号准备方式。",
+        ),
+        ref(
+            "Kprobes",
+            "https://docs.kernel.org/6.7/trace/kprobes.html",
+            "官方文档",
+            "适合动态插桩、调试和事件观测。",
+        ),
+        ref(
+            "Tracepoints",
+            "https://docs.kernel.org/trace/tracepoints.html",
+            "官方文档",
+            "补齐 trace 视角下的可观测点设计。",
+        ),
+    ],
+    "kernel_security": [
+        ref(
+            "Module Signing",
+            "https://docs.kernel.org/admin-guide/module-signing.html",
+            "官方文档",
+            "理解模块签名、加载限制和完整性边界。",
+        ),
+        ref(
+            "Kernel Security Documentation",
+            "https://docs.kernel.org/security/index.html",
+            "官方文档",
+            "内核攻击面与保护机制总入口。",
+        ),
+    ],
+    "research_virtualization": [
+        ref(
+            "Mascara: Integrity Protection of Android Applications in an Untrusted Environment",
+            "https://arxiv.org/abs/2010.10639",
+            "研究论文",
+            "虚拟化与不可信执行环境分析时可作为学术对照。",
+        ),
+    ],
+    "research_emulator": [
+        ref(
+            "Proteus: Virtual Device Reconstruction for Android Environment Fingerprinting and Anti-Debugging Circumvention",
+            "https://seclab.bu.edu/papers/proteus-raid2018.pdf",
+            "研究论文",
+            "模拟器与环境指纹识别场景的经典论文。",
+        ),
+        ref(
+            "Morpheus: Automatically Generating Heuristics to Detect Android Emulators",
+            "https://sefcom.asu.edu/publications/morpheus-acsac2014.pdf",
+            "研究论文",
+            "适合补环境检测与对抗的研究视角。",
+        ),
+    ],
+    "research_detection": [
+        ref(
+            "Andro-profiler",
+            "https://arxiv.org/abs/1606.01403",
+            "研究论文",
+            "适合参考行为建模、特征抽取和检测体系设计。",
+        ),
+        ref(
+            "Dexteroid",
+            "https://arxiv.org/abs/1506.05217",
+            "研究论文",
+            "用于补静态/语义分析如何服务检测设计。",
+        ),
+    ],
+}
+
+
+PHASE_REFERENCE_KEYS = {
+    1: ["boot_chain", "init", "zygote", "binder", "art"],
+    2: ["elf", "linker", "native_hook"],
+    3: ["frida", "xposed", "lsposed", "zygisk"],
+    4: ["virtualization", "integrity", "research_virtualization", "research_emulator"],
+    5: ["kernel", "selinux", "verified_boot", "proc_sysfs"],
+    6: ["integrity", "research_detection", "research_emulator"],
+}
+
+
 def normalize_line(raw: str) -> str:
     line = raw.replace("\u00a0", " ")
     line = line.replace("‒", "-").replace("–", "-").replace("—", "-")
@@ -323,6 +978,461 @@ def unique_keep_order(items: list[str]) -> list[str]:
 def top_counts(values: list[str], limit: int = 4) -> list[dict]:
     counter = Counter(values)
     return [{"label": label, "count": count} for label, count in counter.most_common(limit)]
+
+
+def unique_reference_entries(items: list[dict[str, str]], limit: int = 6) -> list[dict[str, str]]:
+    seen = set()
+    result = []
+    for item in items:
+        url = item["url"].strip()
+        if not url or url in seen:
+            continue
+        seen.add(url)
+        result.append(item)
+        if len(result) >= limit:
+            break
+    return result
+
+
+def joined_day_text(day: dict) -> str:
+    return f"{day['title']} {' '.join(day['tasks'])} {' '.join(day.get('tags', []))}"
+
+
+def infer_reference_keys(day: dict) -> list[str]:
+    joined = joined_day_text(day)
+    keys: list[str] = []
+
+    def add(*bundle_keys: str) -> None:
+        for bundle_key in bundle_keys:
+            if bundle_key not in keys:
+                keys.append(bundle_key)
+
+    if any(token in joined for token in ("启动", "Boot", "整体启动认知", "全流程整合")):
+        add("boot_chain")
+    if "init" in joined:
+        add("init")
+    if "Zygote" in joined:
+        add("zygote")
+    if "SystemServer" in joined:
+        add("system_server", "zygote")
+    if any(token in joined for token in ("AVB", "verity", "完整性")):
+        add("verified_boot")
+    if "Binder" in joined:
+        add("binder")
+    if "SELinux" in joined:
+        add("selinux")
+    if any(token in joined for token in ("ART", "解释器", "JIT", "AOT")):
+        add("art")
+    if any(token in joined for token in ("dex", "Dex", "oat", "vdex")):
+        add("dex", "art")
+    if "JNI" in joined:
+        add("jni", "art")
+    if "ELF" in joined:
+        add("elf")
+    if any(token in joined for token in ("linker", "so 加载", "动态链接", "重定位")):
+        add("linker", "elf")
+    if any(token in joined for token in ("Hook", "hook", "ARM64", "汇编", "Inline", "PLT/GOT", "Symbol Hook")):
+        add("native_hook")
+    if "ptrace" in joined:
+        add("ptrace")
+    if any(token in joined for token in ("maps", "auxv")):
+        add("proc_maps")
+    if "Frida" in joined:
+        add("frida")
+    if "Xposed" in joined:
+        add("xposed")
+    if "LSPosed" in joined:
+        add("lsposed")
+    if any(token in joined for token in ("Zygisk", "Magisk")):
+        add("zygisk")
+    if "Riru" in joined:
+        add("riru")
+    if any(token in joined for token in ("改机", "build.prop", "属性篡改")):
+        add("system_properties")
+    if any(token in joined for token in ("Framework Hook", "系统服务")):
+        add("framework")
+    if any(token in joined for token in ("HAL", "传感器")):
+        add("hal")
+    if any(token in joined for token in ("虚拟化", "云手机", "VMOS")):
+        add("virtualization", "research_virtualization")
+    if any(token in joined for token in ("模拟执行环境", "unidbg")):
+        add("unidbg")
+    if any(token in joined for token in ("模拟器", "行为一致性", "环境一致性", "PoC", "评分模型", "检测", "防护", "灰度", "误杀", "稳定性")):
+        add("integrity")
+    if any(token in joined for token in ("Kernel", "内核", "系统调用")):
+        add("kernel")
+    if any(token in joined for token in ("procfs", "sysfs")):
+        add("proc_sysfs", "kernel")
+    if any(token in joined for token in ("调试", "Kprobe", "kprobe", "trace")):
+        add("kernel_debug")
+    if any(token in joined for token in ("模块", "启动完整性攻击面", "绕过技术")) and day["phase_number"] == 5:
+        add("kernel_security", "verified_boot")
+
+    if day["phase_number"] == 4:
+        add("research_emulator")
+    if day["phase_number"] == 6:
+        add("research_detection")
+
+    add(*PHASE_REFERENCE_KEYS[day["phase_number"]])
+    return keys
+
+
+def build_references(day: dict) -> list[dict[str, str]]:
+    entries: list[dict[str, str]] = []
+    for key in infer_reference_keys(day):
+        entries.extend(REFERENCE_BUNDLES.get(key, []))
+    return unique_reference_entries(entries, limit=6)
+
+
+def topic_watchpoint(day: dict) -> str:
+    joined = joined_day_text(day)
+    if any(token in joined for token in ("启动", "init", "Zygote", "SystemServer")):
+        return "重点盯启动边界：bootloader -> kernel -> init -> zygote -> system_server，每一层都要记启动入口、权限边界和可观测日志。"
+    if any(token in joined for token in ("ART", "dex", "JNI", "JIT", "AOT")):
+        return "重点盯运行时边界：ClassLoader、DexFile、ArtMethod、JNI 交界和执行模式切换。"
+    if any(token in joined for token in ("ELF", "linker", "Hook", "ARM64", "ptrace", "maps")):
+        return "重点盯 native 视角的装载点、符号解析点、代码改写点和可见痕迹。"
+    if any(token in joined for token in ("Frida", "Xposed", "LSPosed", "Zygisk", "Riru", "Magisk")):
+        return "重点盯注入链、Hook 粒度、宿主进程、生命周期以及对抗检测的落点。"
+    if any(token in joined for token in ("改机", "虚拟化", "VMOS", "云手机", "unidbg", "一致性")):
+        return "重点盯环境一致性，不要只看单一指纹，至少从属性、硬件、行为和 Binder 交叉验证。"
+    if any(token in joined for token in ("Kernel", "内核", "SELinux", "完整性", "AVB", "verity")):
+        return "重点盯可信边界、策略加载点、完整性校验链和可被绕过的薄弱环节。"
+    return "重点盯它在系统里的位置、关键对象、攻击面和蓝队可落地的检测锚点。"
+
+
+def blue_team_watchpoint(day: dict) -> str:
+    mode = day["mode"]
+    if mode == "实验实现":
+        return "实验不是为了跑通就结束，而是要回答：攻击者改动了什么、蓝队能观察到什么、哪些证据最稳定。"
+    if mode == "源码分析":
+        return "读源码时持续补一句：这个节点被篡改后，蓝队最先能从哪里发现异常。"
+    if mode == "图谱整理":
+        return "画图时把攻击面、检测点、版本差异三类信息同时放进去，不做只适合展示的空图。"
+    if mode == "表达与输出":
+        return "输出时优先复述已验证事实，把推测与结论明确分开，避免形成错误知识资产。"
+    if mode == "复盘输出":
+        return "复盘时要把『看过』和『能解释』分开，凡是解释不顺的点都要回到证据链。"
+    return "今天的结论至少要同时回答原理、攻击面和检测面三个维度。"
+
+
+def build_learning_focus(day: dict, references: list[dict[str, str]]) -> list[str]:
+    focus = [
+        f"先用 5 分钟回答「{day['title']} 在 Phase {day['phase_number']} / Week {day['week_number']} 主线中的位置是什么」。",
+        topic_watchpoint(day),
+        blue_team_watchpoint(day),
+    ]
+    if references:
+        focus.append(f"今天优先啃透参考资料前两项：{references[0]['title']}" + (f"、{references[1]['title']}" if len(references) > 1 else "") + "。")
+    return focus[:4]
+
+
+def build_preflight(day: dict, references: list[dict[str, str]]) -> list[str]:
+    prep = [
+        "先新建今日笔记页，固定使用「位置 / 原理 / 证据 / 检测点 / 问题清单」五栏模板。",
+        f"快速浏览今日目标、核心问题和 PDF 原始任务，先圈出 3 个今天必须讲清的点：{day['title']}、{day['mode']}、本周主题。",
+    ]
+
+    if day["mode"] == "源码分析":
+        prep.append("提前打开源码浏览器或本地代码库，准备好全文检索、调用链记录和路径回跳工具。")
+    elif day["mode"] == "实验实现":
+        prep.append("实验前先写成功标准，准备 adb / logcat / 样例代码 / 命令记录，且一次只改一个变量。")
+    elif day["mode"] == "图谱整理":
+        prep.append("开始画图前先决定图类型、图例和受众，避免一边画一边改结构。")
+    elif day["mode"] == "表达与输出":
+        prep.append("先确定输出对象是自己复盘、面试官还是团队评审，再决定表达深度。")
+    elif day["mode"] == "复盘输出":
+        prep.append("先闭卷复述，不要一开始就翻资料；卡住的点再回到源码、文档或实验记录补证据。")
+    else:
+        prep.append("准备一个最轻量的验证动作，哪怕只是源码定位、命令观察或结构图草绘，也不要纯阅读结束。")
+
+    if references:
+        prep.append(f"把参考资料中的前 2-3 个链接提前打开，建议按「{references[0]['title']}」 -> " + (f"「{references[1]['title']}」" if len(references) > 1 else "源码/实验资料") + " 的顺序推进。")
+    return prep[:4]
+
+
+def build_execution_steps(day: dict, references: list[dict[str, str]]) -> list[dict[str, list[str]]]:
+    materials = day["outline"]["materials"][:3]
+    practice = day["outline"]["practice"][:3]
+    outputs = day["outline"]["output"][:3]
+    reference_titles = [item["title"] for item in references[:3]]
+
+    common_tail = {
+        "title": "5. 输出闭环",
+        "items": [
+            outputs[0] if outputs else "把今天的结论沉淀成结构化笔记或图表。",
+            "输出物中必须明确写出：原理主线、攻击面、检测锚点、版本差异或实验结论。",
+            "最后用 5-10 分钟脱稿复述一遍，检查自己是不是真的能讲出来。",
+        ],
+    }
+
+    if day["mode"] == "源码分析":
+        return [
+            {
+                "title": "1. 建立调用链坐标",
+                "items": [
+                    f"先写下「{day['title']}」位于哪一层、入口文件可能在哪里、和前后一天内容如何相连。",
+                    day["core_questions"][0],
+                    "画一版非常粗的调用链草图，只要能标出入口、关键对象和跨层边界即可。",
+                ],
+            },
+            {
+                "title": "2. 锁定入口并精读主线",
+                "items": [
+                    materials[0] if materials else "优先从官方说明和源码入口开始，不要横向发散。",
+                    f"按参考资料顺序推进：{' -> '.join(reference_titles) if reference_titles else '官方文档 -> 源码入口 -> 代码注释'}。",
+                    "只抓入口函数、关键状态变化、关键对象和可观测日志，不做无效泛读。",
+                ],
+            },
+            {
+                "title": "3. 做最小验证",
+                "items": [
+                    practice[0] if practice else "至少做一次源码定位或日志验证，确认理解不是停留在文字层。",
+                    "边读边记下可被 hook、篡改或绕过的位置，以及蓝队可记录的检测锚点。",
+                    "如果遇到版本差异，直接记录差异点，不要试图一次性补全所有版本。",
+                ],
+            },
+            {
+                "title": "4. 转成蓝队视角",
+                "items": [
+                    "写出这条链里最值得监控的 2-3 个节点，并解释为什么它们稳定。",
+                    "补一句：攻击者如果要绕过，最可能修改哪一层、修改后的代价是什么。",
+                    "把源码路径、关键类/函数、对象关系整理成一页结构化笔记。",
+                ],
+            },
+            common_tail,
+        ]
+
+    if day["mode"] == "实验实现":
+        return [
+            {
+                "title": "1. 定义实验闭环",
+                "items": [
+                    f"先写实验目标：今天想通过「{day['title']}」证明什么现象或机制。",
+                    day["core_questions"][0],
+                    "明确成功标准：你要观察日志、内存、文件、调用栈、返回值还是界面现象。",
+                ],
+            },
+            {
+                "title": "2. 搭建环境并控制变量",
+                "items": [
+                    practice[0] if practice else "先准备最小实验环境和样例，不要上来就搭复杂工程。",
+                    "记录设备、系统版本、架构、root 状态和关键配置，避免实验结果无法复现。",
+                    "一次只改一个变量，失败时优先保留原始日志，不要边跑边清空证据。",
+                ],
+            },
+            {
+                "title": "3. 跑实验并留证据",
+                "items": [
+                    practice[1] if len(practice) > 1 else "运行实验时同步记录命令、输入和关键输出。",
+                    "至少保存一份截图、日志、控制台输出或代码 diff，证明结果真实存在。",
+                    "如果结果和预期不一致，先解释偏差，再决定是否继续追更深的问题。",
+                ],
+            },
+            {
+                "title": "4. 分析结果并抽象检测点",
+                "items": [
+                    "把成功现象和失败现象都写出来，分别解释原因。",
+                    "总结实验对应的攻击面、检测面和版本风险，不要只写『实验成功』。",
+                    "补一句：如果把今天的实验做成蓝队能力，线上最难的稳定性问题是什么。",
+                ],
+            },
+            common_tail,
+        ]
+
+    if day["mode"] == "图谱整理":
+        return [
+            {
+                "title": "1. 先列节点与关系",
+                "items": [
+                    f"先把「{day['title']}」相关的对象、阶段、接口和边界列成清单，再决定画图。",
+                    day["core_questions"][0],
+                    "定义图例：什么表示攻击面，什么表示检测点，什么表示版本差异。",
+                ],
+            },
+            {
+                "title": "2. 选对图的表达结构",
+                "items": [
+                    "流程主线用流程图，时序关系用时序图，能力对比用表格，分类层级用思维导图。",
+                    materials[0] if materials else "回看本周资料和前几天笔记，避免图里出现脱节节点。",
+                    "不要一开始追求美观，先保证逻辑顺序和信息密度正确。",
+                ],
+            },
+            {
+                "title": "3. 把蓝队信息画进去",
+                "items": [
+                    practice[0] if practice else "把关键攻击面、检测点和证据路径压进图里。",
+                    "同类节点统一颜色和命名，避免图做完后自己都不能快速复述。",
+                    "如果存在版本差异，直接在节点旁边标注，不要藏在图外说明里。",
+                ],
+            },
+            {
+                "title": "4. 用图复述并修正",
+                "items": [
+                    "拿图脱稿讲一遍，如果讲不顺，说明图的顺序或信息层级有问题。",
+                    "确认这张图能服务后续面试、手册或检测设计，而不是只适合今天展示。",
+                    "补图注：这张图解决什么问题、适合在哪个场景复用。",
+                ],
+            },
+            common_tail,
+        ]
+
+    if day["mode"] == "表达与输出":
+        return [
+            {
+                "title": "1. 先定义受众和目标",
+                "items": [
+                    "确定今天的输出是写给面试官、团队评审还是未来的自己。",
+                    day["core_questions"][0],
+                    "按『背景 -> 原理 -> 攻击面/检测点 -> 实验或案例 -> 结论』建立五段式骨架。",
+                ],
+            },
+            {
+                "title": "2. 回收前置素材",
+                "items": [
+                    outputs[0] if outputs else "先把前几天的图、表、代码和实验记录集中到一个位置。",
+                    f"优先引用今天参考资料里的关键事实：{'、'.join(reference_titles) if reference_titles else '官方文档与源码'}。",
+                    "对每个结论标注证据来源，避免写成无根据的经验判断。",
+                ],
+            },
+            {
+                "title": "3. 组装输出主线",
+                "items": [
+                    "先写结构，再填内容；不要一边写正文一边思考顺序。",
+                    "每个段落只传达一个关键信息，并尽量附一个图、表、例子或数据。",
+                    "如果是面试题准备，优先整理 3 分钟版和 10 分钟版两套答案。",
+                ],
+            },
+            {
+                "title": "4. 做一次模拟讲解",
+                "items": [
+                    "按最终读者视角通读或讲解一遍，删除无法支撑的推测。",
+                    "检查术语是否准确，特别是系统层级、Hook 点和完整性机制的表述。",
+                    "把最能体现你能力的 3 个结论高亮出来，方便后续简历和面试复用。",
+                ],
+            },
+            common_tail,
+        ]
+
+    if day["mode"] == "复盘输出":
+        return [
+            {
+                "title": "1. 先闭卷复述",
+                "items": [
+                    f"不看资料，先把「{day['title']}」涉及的主线、术语和结论讲一遍。",
+                    day["core_questions"][0],
+                    "把卡壳点单独列出来，后续只回查这些点，避免无效重读。",
+                ],
+            },
+            {
+                "title": "2. 回查证据链",
+                "items": [
+                    materials[0] if materials else "回看本周官方文档、源码路径和实验记录，优先补最关键的缺口。",
+                    f"重点回查参考资料：{'、'.join(reference_titles) if reference_titles else '官方文档与源码入口'}。",
+                    "确认每个重要结论都能找到对应的源码、日志、论文或实验支撑。",
+                ],
+            },
+            {
+                "title": "3. 做一轮聚合整理",
+                "items": [
+                    outputs[0] if outputs else "把本周最值得保留的图、表、代码和问答聚合成一份目录。",
+                    "明确写出：本周最强理解、最薄弱理解、下一周需要补的前置知识。",
+                    "删除重复笔记和低价值摘抄，只保留能复用的内容。",
+                ],
+            },
+            {
+                "title": "4. 转成可复用资产",
+                "items": [
+                    "把本周内容压成一页周总结、一张关键图和一组高频问答。",
+                    "如果某个点还讲不明白，就不要写成『已掌握』，而是标注回炉。",
+                    "给下一周留一个明确的衔接问题，保证学习链不断。",
+                ],
+            },
+            common_tail,
+        ]
+
+    return [
+        {
+            "title": "1. 建立知识坐标",
+            "items": [
+                f"先写下「{day['title']}」位于系统哪一层、解决什么问题、和本周主线怎么连接。",
+                day["core_questions"][0],
+                "浏览今日任务后先圈定 3 个关键词，防止阅读时失焦。",
+            ],
+        },
+        {
+            "title": "2. 精读权威资料",
+            "items": [
+                materials[0] if materials else "先从官方文档或源码入口读起，再补辅助资料。",
+                f"按顺序查看参考资料：{' -> '.join(reference_titles) if reference_titles else '官方文档 -> 源码/实验 -> 笔记'}。",
+                "每读完一段，马上记下输入、输出、边界和关键对象。",
+            ],
+        },
+        {
+            "title": "3. 做一次验证动作",
+            "items": [
+                practice[0] if practice else "至少做一次源码定位、命令观察、日志分析或轻量实验。",
+                "验证动作要留下证据，不接受『看懂了』但没有任何记录。",
+                "如果发现和预期不一致，先记录现象，不急着给结论。",
+            ],
+        },
+        {
+            "title": "4. 切到蓝队视角",
+            "items": [
+                "写出今天内容里最值得记录的攻击面、检测点和版本差异。",
+                "补一句：攻击者最可能绕过哪里，蓝队为什么还要选这个点做检测。",
+                "把今天的知识放回阶段目标里，确认它服务哪一类能力建设。",
+            ],
+        },
+        common_tail,
+    ]
+
+
+def build_pitfalls(day: dict) -> list[str]:
+    pitfalls = [
+        "不要只摘抄名词和结论，必须留下源码路径、命令输出、图表或实验日志中的至少一种证据。",
+        "不要一上来就横向扩展太多资料，先把今天主线吃透，再补周边知识。",
+    ]
+
+    if day["mode"] == "源码分析":
+        pitfalls.append("不要把源码分析做成全文漫游，主线之外的分支只做标记，不要深挖。")
+        pitfalls.append("不要只记函数名，必须记住它们之间的调用顺序和状态变化。")
+    elif day["mode"] == "实验实现":
+        pitfalls.append("不要同时修改多个变量，否则实验现象无法归因。")
+        pitfalls.append("实验失败也要归档，失败路径往往比成功路径更接近真实对抗场景。")
+    elif day["mode"] == "图谱整理":
+        pitfalls.append("不要先追求美观再追逻辑，图不支持复述就没有价值。")
+    elif day["mode"] == "表达与输出":
+        pitfalls.append("不要把未经验证的推测写成结论，输出物最终会成为你的长期知识资产。")
+    elif day["mode"] == "复盘输出":
+        pitfalls.append("不要一边翻资料一边假装复盘，先闭卷暴露薄弱点才有意义。")
+
+    if any(tag in day["tags"] for tag in ("蓝队检测", "完整性", "SELinux")):
+        pitfalls.append("不要只记攻击技巧，必须同时写出蓝队可落地的观测点、误报风险和稳定性边界。")
+
+    return pitfalls[:5]
+
+
+def build_deliverable_spec(day: dict) -> list[str]:
+    base = [
+        "至少产出一份结构化记录，且必须包含：今日主题、核心原理、证据链、检测点、未解决问题。",
+        "目录里至少保留一个可以复用的成果：图、表、脚本、代码片段、实验截图或问答草稿。",
+    ]
+
+    if day["mode"] == "源码分析":
+        base.append("输出一页调用链笔记，标出入口文件、关键类/函数、跨层边界和可疑篡改点。")
+    elif day["mode"] == "实验实现":
+        base.append("输出最小实验说明，写清环境、步骤、命令、日志、结果和失败情况。")
+    elif day["mode"] == "图谱整理":
+        base.append("输出一张可复述的图或对比表，并附 3 句图注解释它解决的问题。")
+    elif day["mode"] == "表达与输出":
+        base.append("输出一版可讲可写的成品，至少包含 3 分钟口述版或一页文档版。")
+    elif day["mode"] == "复盘输出":
+        base.append("输出一份复盘清单，明确『已掌握 / 待补证据 / 下阶段补课』三类状态。")
+    else:
+        base.append("输出一页概念说明，至少写清位置、边界、输入输出和蓝队视角下的重要性。")
+
+    return base[:3]
 
 
 def template_text(name: str) -> str:
@@ -623,6 +1733,12 @@ def build_summary(phases: list[dict]) -> dict:
                 day["outline"] = build_outline(day)
                 day["time_plan"] = build_time_plan(day)
                 day["acceptance"] = build_acceptance(day)
+                day["references"] = build_references(day)
+                day["learning_focus"] = build_learning_focus(day, day["references"])
+                day["preflight"] = build_preflight(day, day["references"])
+                day["execution_steps"] = build_execution_steps(day, day["references"])
+                day["pitfalls"] = build_pitfalls(day)
+                day["deliverable_spec"] = build_deliverable_spec(day)
                 day["folder"] = f"day{day['number']}"
                 days.append(day)
 
@@ -756,6 +1872,20 @@ def render_day_readme(day: dict) -> str:
     def bullets(items: list[str]) -> str:
         return "\n".join(f"- {item}" for item in items)
 
+    def execution_steps(items: list[dict[str, list[str]]]) -> str:
+        blocks = []
+        for item in items:
+            blocks.append(f"#### {item['title']}")
+            blocks.append(bullets(item["items"]))
+            blocks.append("")
+        return "\n".join(blocks).strip()
+
+    def references(items: list[dict[str, str]]) -> str:
+        return "\n".join(
+            f"1. [{item['title']}]({item['url']}) · {item['type']} · {item['note']}"
+            for item in items
+        )
+
     return (
         f"# Day {day['number']} · {day['title']}\n\n"
         "## 定位\n"
@@ -784,8 +1914,21 @@ def render_day_readme(day: dict) -> str:
         f"{bullets(day['time_plan'])}\n\n"
         "## 验收标准\n"
         f"{bullets(day['acceptance'])}\n\n"
+        "## 完整学习内容\n"
+        "### 1. 学习重点\n"
+        f"{bullets(day['learning_focus'])}\n\n"
+        "### 2. 开始前准备\n"
+        f"{bullets(day['preflight'])}\n\n"
+        "### 3. 执行步骤\n"
+        f"{execution_steps(day['execution_steps'])}\n\n"
+        "### 4. 常见误区\n"
+        f"{bullets(day['pitfalls'])}\n\n"
+        "### 5. 今日交付物\n"
+        f"{bullets(day['deliverable_spec'])}\n\n"
         "## 阶段产出对齐\n"
         f"{bullets(day['phase_deliverables'][:5])}\n\n"
+        "## 参考资料\n"
+        f"{references(day['references'])}\n\n"
         "## 明日衔接\n"
         f"- {day['next_step']}\n"
     )

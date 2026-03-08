@@ -286,6 +286,59 @@ function renderList(items, ordered = false) {
   return `<${tag}>${items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</${tag}>`;
 }
 
+function renderExecutionSteps(steps) {
+  return `
+    <div class="guide-step-stack">
+      ${steps
+        .map(
+          (step) => `
+            <section class="guide-step">
+              <h5>${escapeHtml(step.title)}</h5>
+              ${renderList(step.items)}
+            </section>
+          `
+        )
+        .join("")}
+    </div>
+  `;
+}
+
+function renderGuideContent(item) {
+  return renderSectionBlocks([
+    { title: "学习重点", content: renderList(item.learning_focus) },
+    { title: "开始前准备", content: renderList(item.preflight) },
+    { title: "执行步骤", content: renderExecutionSteps(item.execution_steps) },
+    { title: "常见误区", content: renderList(item.pitfalls) },
+    { title: "今日交付物", content: renderList(item.deliverable_spec) },
+  ]);
+}
+
+function renderReferenceList(items) {
+  if (!items?.length) {
+    return `<div class="empty-state">当前这一天还没有整理参考资料。</div>`;
+  }
+
+  return `
+    <div class="reference-list">
+      ${items
+        .map(
+          (item) => `
+            <a class="reference-card" href="${escapeHtml(item.url)}" target="_blank" rel="noreferrer">
+              <div class="reference-card-head">
+                <span class="reference-type">${escapeHtml(item.type)}</span>
+                <span class="reference-arrow">Open</span>
+              </div>
+              <h5>${escapeHtml(item.title)}</h5>
+              <p>${escapeHtml(item.note)}</p>
+              <span class="reference-url">${escapeHtml(item.url)}</span>
+            </a>
+          `
+        )
+        .join("")}
+    </div>
+  `;
+}
+
 function matchesSearch(parts) {
   if (!state.search) {
     return true;
@@ -306,7 +359,15 @@ function filteredDays() {
     return (
       matchesPhase(day.phase_number) &&
       matchesWeek(day.week_number) &&
-      matchesSearch([day.title, day.phase_title, day.week_title, ...day.tags, ...day.tasks, ...day.core_questions])
+      matchesSearch([
+        day.title,
+        day.phase_title,
+        day.week_title,
+        ...day.tags,
+        ...day.tasks,
+        ...day.core_questions,
+        ...(day.references || []).map((item) => item.title),
+      ])
     );
   });
 }
@@ -795,6 +856,12 @@ function currentDetailSections() {
 
   return [
     {
+      key: "day-learning-focus",
+      title: "学习重点",
+      description: "先看这张卡，明确今天最该盯住的主线、边界和蓝队视角。",
+      content: renderList(item.learning_focus),
+    },
+    {
       key: "day-objectives",
       title: "今日目标",
       description: "先确认这一天的输出目标，再开始啃技术细节。",
@@ -830,6 +897,12 @@ function currentDetailSections() {
       ]),
     },
     {
+      key: "day-guide",
+      title: "执行指南",
+      description: "这张卡只回答一件事：今天具体应该怎么学、怎么做、怎么收尾。",
+      content: renderGuideContent(item),
+    },
+    {
       key: "day-time-plan",
       title: "时间分配建议",
       description: "只看时间切分，避免和别的卡片混在一起。",
@@ -846,6 +919,12 @@ function currentDetailSections() {
       title: "阶段终局产出",
       description: "这一天最终服务于哪些阶段级产物，这里单独看。",
       content: renderList(item.phase_deliverables),
+    },
+    {
+      key: "day-references",
+      title: "参考资料",
+      description: "优先从官方文档、源码入口和论文看起，读完后把关键结论补回今日笔记。",
+      content: renderReferenceList(item.references),
     },
   ];
 }
@@ -1061,7 +1140,7 @@ function revealDay(dayNumber) {
   state.phase = String(day.phase_number);
   state.week = String(day.week_number);
   state.activeDay = day.number;
-  state.detailSection = "";
+  state.detailSection = "day-learning-focus";
   renderWeekOptions();
   render();
 }
